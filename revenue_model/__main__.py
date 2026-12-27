@@ -1,8 +1,9 @@
-"""Unified CLI: python -m revenue_model {build, simulate, excel, docx, tushare, sec, akshare, extract}.
+"""Unified CLI: ``python -m revenue_model --help`` lists every subcommand.
 
-Aggregates the demo alignment check, Monte Carlo + sensitivity, Excel/Word
-rendering, the three market adapters (A-share tushare / US SEC / HK akshare),
-and annual-report segment extraction behind a single entry point.
+Three groups, 15 subcommands in total: the model commands (``build``,
+``simulate``, ``excel``, ``docx``, ``extract``), the three market adapters
+(``tushare`` / ``sec`` / ``akshare``) and the information layer (``tenq``,
+``matrix``, ``cards``, ``chain``, ``news``, ``webcast``, ``portal``).
 
 The pure-stdlib core stays importable without any optional extra: ``excel`` /
 ``docx`` import their deps lazily; ``akshare`` needs the ``[data]`` extra.

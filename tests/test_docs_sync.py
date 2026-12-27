@@ -4,6 +4,7 @@ The READMEs and the docs landing page quote the CLI surface and the extras by
 hand; both rotted once (4 of 15 subcommands listed, a long-stale test count).
 These tests make the hand-written restatement fail loudly when it drifts.
 """
+import importlib.util
 import re
 from pathlib import Path
 
@@ -88,3 +89,27 @@ def test_portal_extra_carries_fastapi_form_dependencies():
     reqs = _extra_requirements("portal")
     assert "fastapi" in reqs
     assert "python-multipart" in reqs
+
+
+def test_docs_index_links_every_nav_page():
+    """The landing page used to link three of the site's pages; every page in
+    ``mkdocs.yml``'s nav must be reachable from it."""
+    nav = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    targets = re.findall(r":\s*(\S+\.md)\s*$", nav, flags=re.M)
+    index = (ROOT / "docs" / "index.md").read_text(encoding="utf-8")
+    missing = [t for t in targets if t != "index.md" and f"]({t})" not in index]
+    assert len(targets) > 1 and not missing, missing
+
+
+def test_api_reference_is_up_to_date():
+    """docs/api.md is generated from ``__all__`` — regenerate it with
+    ``python examples/api_reference/render_api.py`` after changing the API.
+    It is source-derived, so the page is the same on every Python version."""
+    spec = importlib.util.spec_from_file_location(
+        "render_api", ROOT / "examples" / "api_reference" / "render_api.py")
+    generator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(generator)
+    page = (ROOT / "docs" / "api.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert page == generator.render()
+    assert not re.search(r"(?<![\w/])[A-Za-z]:[\\/]|site-packages|/home/", page)  # no machine paths
+    assert page.count("\n#### `") >= 80
