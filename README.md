@@ -146,7 +146,7 @@ Or watch the GIF above. CLI: `python -m revenue_model --help` — 15
 subcommands: the model commands (`build`, `simulate`, `excel`, `docx`,
 `extract`), the market adapters (`tushare`, `sec`, `akshare`) and the
 information layer (`tenq`, `matrix`, `cards`, `chain`, `news`, `webcast`,
-`portal`).
+`portal`). Questions about a number, a metric or an error: [docs/faq.md](docs/faq.md).
 
 ## What's inside
 
