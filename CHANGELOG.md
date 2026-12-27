@@ -58,18 +58,56 @@ All notable changes to this project are documented here. The format is based on
   15 subcommands and "five methods" (seven since v0.17) and linked three of
   the thirteen pages behind it; `proposal-auto-pipeline.md` read "60x sMAPE"
   where it meant 60%.
+- **`tornado()` reports `base_revenue` on the driver-product caliber**, the
+  same as `low_revenue` / `high_revenue`. For a year with a reported anchor
+  it returned the anchor, so the waterfall deltas (`high - base`) mixed two
+  calibers. `swing`, `low_revenue` and `high_revenue` are unchanged.
+- `suggest_profile`'s scoring constants are named module-level values
+  (`_BAND_BONUS`, `_BAND_NEAR_BONUS`, `_HYPER_PRIOR`), described in the
+  module docstring as judgment calls that were never fitted, and pinned
+  there by a test. Values and rank orders are unchanged.
+- `smape`'s docstring states the formula, the 0–2 bounds, the un-halved
+  variant, and that "symmetric" means argument order — not over- vs
+  under-forecast (against 100: a forecast of 150 scores 0.40, of 50 scores
+  0.67). The module docstring no longer calls sMAPE symmetric in over- vs
+  under-prediction. The docstring's examples are pinned by a test.
+- The CLI module's own docstring listed 8 of the 15 subcommands.
 
 ### Added
 - `tests/test_docs_sync.py`: the CLI subcommand lists in the READMEs and the
   docs landing page are checked against `build_parser()`, the extras named
   in the install lines against `pyproject.toml`, and the `[portal]` extra
-  against FastAPI's form dependency.
+  against FastAPI's form dependency. The same file checks that the docs
+  landing page links every page of the site nav and that `docs/api.md`
+  matches a fresh render.
+- **API reference page** (`docs/api.md`, in the site nav): every name in
+  `__all__` with its signature, dataclass fields and docstring, generated
+  from the source by `examples/api_reference/render_api.py` (pure stdlib;
+  signatures are rebuilt with `ast`, so the page is identical on every
+  Python version).
+- `benchmark_warnings(..., cagr_window=5)` and `segment_warnings(...)`: a
+  like-for-like read of the revenue CAGR against the 5-yr band. The default
+  stays 3 years (recency), and the warning text now names both horizons
+  ("last-3y revenue CAGR … 5-yr revenue CAGR band") — it never said the
+  band was a 5-year metric.
 
 ### Changed
 - README, README-zh and CONTRIBUTING no longer hardcode a test count
   ("303", "35") — both were stale.
 - CI installs the `[portal]` extra plus httpx so the eight portal tests run
   instead of skipping; `.gitignore` now ignores `.env`.
+- **Docs snippets are executed by the test-suite**
+  (`tests/test_doc_snippets.py`): every `python` block on the READMEs and
+  `docs/*.md` runs offline in a fresh interpreter, and a `text` block placed
+  after a `python` block is compared with what the code prints. Three were
+  broken: `docs/index.md` ran Monte Carlo for a year the drivers did not
+  cover, `auto-pipeline.md` looked up a segment its quickstart does not
+  create, `design-principles.md` showed a `Driver(range=...)` API that never
+  shipped. The READMEs now show the quick-start's real output and pass
+  `history_end=2023`, so forecast years are not read as history.
+- CI lints `examples/` with the same pinned ruleset (E402 is ignored there:
+  every demo puts the repo root on `sys.path` before importing). 16 unused
+  imports / variables / loop variables cleaned up in the examples.
 
 ## [0.22.3] - 2026-09-21
 
