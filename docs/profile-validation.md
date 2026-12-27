@@ -15,7 +15,7 @@ Three hypotheses, one null, written before the data:
 
 | ID | Hypothesis | Verdict |
 |---|---|---|
-| H1 | strong-fit: profile-default (trend family) beats naive | **Rejected** at the company-total layer; **directionally supported** at the driver layer, but on a single legacy tree (NVDA Gaming 3.0% vs 10.9%) |
+| H1 | strong-fit: profile-default (trend family) beats naive | **Rejected** at the company-total layer; **directionally supported** at the driver layer, but on a single legacy tree (NVDA Gaming 3.0% vs 10.9% on Track B's un-halved scale — see the metric note in §3) |
 | H2 | adapt-fit: damped/held factors beat one-size trend | **Partially supported** (revenue layer: p_adj = 0.020 validation, 0.064 test; driver layer: 2 of 3 trees win) |
 | H3 | weak-fit: point forecasts fail **and the engine says so in advance** | **Supported, cleanly**: warning hit rate 2/2, false-alarm rate 0/4, MC P10–P90 framed all three weak-fit test years |
 | H0 | profiles add nothing | **Rejected where it matters** (driver layer, weak-fit redirect) — but the revenue-total layer belongs to Naive, and the README claim is narrowed accordingly (§5) |
@@ -23,7 +23,9 @@ Three hypotheses, one null, written before the data:
 ## 2. Track A — the revenue-total layer: statistics wins, one profile graduates
 
 244 companies, 8 methods, expanding window, horizon 1. Validation FY2023-24
-(method selection), test FY2025 (touched once, as-is). Pooled median sMAPE:
+(method selection), test FY2025 (touched once, as-is). Pooled median sMAPE,
+on the library metric `revenue_model.backtest.metrics.smape`
+(`|a − f| ÷ mean(|a|, |f|)`, 0–200% scale):
 
 | method | strong (n=37 co-yr) | adapt (n=128) | weak (n=79) | FY2025 all | dir% |
 |---|---|---|---|---|---|
@@ -86,14 +88,31 @@ once. Profile-default forecast vs naive per-driver linear trend:
 > **directional evidence, not a definitive sample**. Track A is the
 > large-N leg; Track B is the mechanism leg.
 
-| tree | profile (fit) | profile sMAPE | naive-trend sMAPE | winner |
-|---|---|---|---|---|
-| SBUX consolidated | retail_store (adapt) | **0.7%** | 3.6% | profile |
-| META advertising | advertising (adapt) | **4.6%** | 6.7% | profile |
-| NFLX streaming | saas_subscription (adapt) | 4.7% | **2.5%** | naive |
-| NVDA Gaming | semiconductor (strong) | **3.0%** | 10.9% | profile |
-| JPM NII | financial_interest (weak) | 17.7% | 3.8% | *neither — see below* |
-| NVDA Data Center | regime_shift_tech (weak) | 57.9% | 57.9% | *neither, as designed* |
+> **Metric note (added 2026-12; nothing below was re-computed).** Track B was
+> run in September 2026 with the *un-halved* sMAPE variant
+> `|a − f| ÷ (|a| + |f|)` (0–100% scale) — exactly half the library metric
+> Track A uses. The table keeps the pre-registered numbers as published and
+> adds the library-scale equivalents so both tracks read on one ruler; every
+> verdict (which mode won) is unchanged, since the two definitions differ by
+> a constant factor.
+
+> **Reproducibility note (2026-12).** Re-running
+> `examples/profile_validation/run_track_b.py` on the current engine
+> reproduces five of the six trees bit-for-bit and the warning ledger exactly
+> (2/2, 0/4). NFLX moved: v0.17 replaced the `saas_subscription` BASE default
+> (`trend` → `net_growth`, gross 30% / churn 12%), so today's profile forecast
+> is $46.9B (library sMAPE 3.8%) rather than the recorded $41.2B (9.3%). The
+> "honest loss" below is the record of the engine that was tested and stays as
+> published, per the no-retro-fit clause in §6 of the proposal.
+
+| tree | profile (fit) | profile sMAPE | naive-trend sMAPE | winner | library sMAPE, profile / naive |
+|---|---|---|---|---|---|
+| SBUX consolidated | retail_store (adapt) | **0.7%** | 3.6% | profile | 1.5% / 7.1% |
+| META advertising | advertising (adapt) | **4.6%** | 6.7% | profile | 9.3% / 13.3% |
+| NFLX streaming | saas_subscription (adapt) | 4.7% | **2.5%** | naive | 9.3% / 5.0% |
+| NVDA Gaming | semiconductor (strong) | **3.0%** | 10.9% | profile | 6.0% / 21.9% |
+| JPM NII | financial_interest (weak) | 17.7% | 3.8% | *neither — see below* | 35.4% / 7.7% |
+| NVDA Data Center | regime_shift_tech (weak) | 57.9% | 57.9% | *neither, as designed* | 115.9% / 115.9% |
 
 Reading:
 
@@ -185,7 +204,7 @@ engine's redirect is the product.*
 
 ## 中文摘要
 
-- **预注册三假设的裁决**：H1（strong 档趋势法胜 naive）在公司总收入层**落空**、在 driver 层成立（NVDA Gaming 3.0% vs 10.9%）；H2（adapt 档阻尼族胜出）**部分成立**；H3（weak 档点预测失灵且引擎提前警告）**干净利落地成立**：警告命中 2/2、误报 0/4、蒙特卡洛 P10-P90 框住全部三个 weak 档测试年（JPM 实测落在 P46，NVDA DC 两年 P75/P66）。
+- **预注册三假设的裁决**：H1（strong 档趋势法胜 naive）在公司总收入层**落空**、在 driver 层成立（NVDA Gaming 3.0% vs 10.9%，Track B 当时的口径，见 §3 指标说明）；H2（adapt 档阻尼族胜出）**部分成立**；H3（weak 档点预测失灵且引擎提前警告）**干净利落地成立**：警告命中 2/2、误报 0/4、蒙特卡洛 P10-P90 框住全部三个 weak 档测试年（JPM 实测落在 P46，NVDA DC 两年 P75/P66）。
 - **SaaS 形状法毕业**：DecelCAGR 在主场两轮双显著（验证 -5.7pp p_adj=0.0009；测试 -7.2pp p_adj=0.0164，效应量 r≈-0.7），进 v0.17 一等方法；GrowthRevert 主场惨败（+9.3pp），按诚实条款公布否证。
 - **收入层结论与项目既有发现同构**：总收入层统计基线（Naive/ARIMA/阻尼）难以击败，画像的价值主张在 driver 分解层——同乘法算式，只因每个因子拿到"符合行业机制的外推"而胜出。
 - **README 声明收窄而非降级**：driver 层默认胜通用趋势（3/4）、weak 档重定向是验证过的交付物；绝不暗示"分行业预测总收入更准"。

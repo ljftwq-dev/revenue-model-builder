@@ -44,6 +44,13 @@ and a credibility grade.*
 > - **Honest nulls published**: growth-revert falsified at home; totals
 >   layer belongs to statistical baselines
 >
+> *Metric note*: sMAPE is `|actual − forecast| ÷ mean(|actual|, |forecast|)`
+> (the library's `revenue_model.backtest.metrics.smape`, 0–200% scale). The
+> driver-layer numbers above are the pre-registered record on the un-halved
+> variant `|actual − forecast| ÷ (|actual| + |forecast|)` — exactly half the
+> library value (1.5% / 7.1%, 9.3% / 13.3%, 6.0% / 21.9%); the revenue-layer
+> table uses the library metric.
+>
 > Full scorecard: [docs/profile-validation.md](docs/profile-validation.md)
 
 ## Why this exists
@@ -75,12 +82,16 @@ poison the forecast.
 ![NVIDIA Gaming vs Data Center — actual vs driver extrapolation](examples/nvda_demo/nvda_backtest.png)
 
 Same company, same formula, same engine — **Gaming** (mature market) tracks
-at **1.0% sMAPE** while **Data Center** (AI regime shift) misses 6× *and
-the engine flags it before the hold-out opens*, redirecting to Monte Carlo
-scenarios whose Bull tail frames the actual $115B. Accuracy is a property
-of the industry's growth mechanism — v0.16 encodes that as 10 mechanism
-profiles with strong/adapt/weak fit classes ([validated out-of-sample](
-docs/profile-validation.md)).
+at **2.0% sMAPE** while **Data Center** (AI regime shift) misses by **120%
+sMAPE** ($115B actual vs an $18B extrapolation — 6×) *and the engine flags
+it before the hold-out opens*, redirecting to Monte Carlo scenarios whose
+Bull tail frames the actual. Accuracy is a property of the industry's growth
+mechanism — v0.16 encodes that as 10 mechanism profiles with strong/adapt/weak
+fit classes ([validated out-of-sample](docs/profile-validation.md)).
+
+*sMAPE = `|actual − forecast| ÷ mean(|actual|, |forecast|)`, 0–200% scale —
+`python examples/nvda_demo/backtest_nvda.py`, train FY2019–23, hold-out
+FY2024–25.*
 
 ## 60-second start
 
@@ -182,8 +193,9 @@ pyramid · history-first workflow →
 segment gets a ranked shortlist with evidence (zero-dependency battery on
 its own driver histories + the v0.18 band bonus + a hypergrowth prior that
 pins `regime_shift_tech` when recent growth passes 40%/yr); it ranks and
-explains, the analyst still tags. The demo closes the teaching loop
-(no-tag → right-tag → 1.0% sMAPE), and `docs/profile-catalog.md` is
+explains, the analyst still tags. The demo closes the teaching loop (no-tag →
+right-tag → the profile-default hold-out lands at 6.0% sMAPE in
+`examples/industry_demo`), and `docs/profile-catalog.md` is
 *generated* from the registry so the catalog can never drift.
 
 **Shipped — v0.18 (data anchor)**: `Benchmark` bands on 9 of 10 profiles

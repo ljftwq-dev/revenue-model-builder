@@ -18,7 +18,8 @@ from revenue_model import (  # noqa: E402
     forecast_segment, check_segment, segment_warnings, simulate_segment,
     scenarios,
 )
-from track_b_trees import build_trees, MC_RANGES, smape  # noqa: E402
+from revenue_model.backtest.metrics import smape  # noqa: E402
+from track_b_trees import build_trees, MC_RANGES  # noqa: E402
 
 DATA = os.path.join(HERE, "data")
 
@@ -52,7 +53,10 @@ def main():
     warn_ledger = []
 
     out.append("TRACK B -- DRIVER-LAYER RESULTS (v0.16 API, hand-built trees)")
-    out.append("test year touched once; NVDA trees use their legacy FY24-25 split\n")
+    out.append("test year touched once; NVDA trees use their legacy FY24-25 split")
+    out.append("sMAPE = revenue_model.backtest.metrics.smape, |a-f| / mean(|a|,|f|),")
+    out.append("0-200% scale. The published table in docs/profile-validation.md was")
+    out.append("computed with the un-halved variant |a-f| / (|a|+|f|) = exactly half\n")
 
     for key, t in trees.items():
         seg = t["segment"]
@@ -87,8 +91,8 @@ def main():
         pred_naive, naive_parts = naive_forecast(seg, ty)
         actual = [t["actual_test"][y] for y in ty]
 
-        s_profile = smape(pred_profile, actual)
-        s_naive = smape([pred_naive[y] for y in ty], actual)
+        s_profile = 100.0 * smape(actual, pred_profile)
+        s_naive = 100.0 * smape(actual, [pred_naive[y] for y in ty])
 
         out.append(f"   {'year':>6} {'actual':>12} {'profile':>12} "
                    f"{'naive-trend':>12}")

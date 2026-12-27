@@ -37,7 +37,7 @@ that a non-coder can drive.
 
 - **Gate 1 — tag confirmation.** The engine suggests with evidence; the
   analyst accepts or retags. Rationale: a wrong mechanism label poisons
-  everything downstream (NVDA DC: 60x sMAPE). Implementation: config-file
+  everything downstream (NVDA DC: 120% sMAPE). Implementation: config-file
   driven for scripts (`tags={"Commercial": "saas_subscription"}`), or
   interactive confirm for CLI use; unattended runs *require* explicit tags
   and say so loudly.

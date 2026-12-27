@@ -4,6 +4,11 @@
 hypotheses, splits, selection protocol, and honest-failure clauses — written
 and reviewed **before** the test set is touched. Not investment advice.*
 
+> **Note added 2026-12 (not part of the frozen spec):** the sMAPE figures quoted
+> below are the v0.5/v0.6 natural-experiment numbers on the un-halved variant
+> (`|a − f| ÷ (|a| + |f|)`; the Luxun pair are signed hold-out errors). The
+> results page states the metric used per track: [profile-validation.md](profile-validation.md).
+
 > **Decisions (frozen 2026-09-11)**: both tracks run (A first, B follows);
 > universe = US equities only (A-share extension out of scope for this round).
 > This document is committed before any test-set data is pulled — that commit

@@ -38,6 +38,12 @@ English documentation: [README.md](README.md)
 >   框住全部三个 weak 档测试年（JPM NII 落在 P46；NVDA 数据中心 P75/P66）
 > - **诚实公布零结果**：增长回归法在主场被否证；公司总收入层属于统计基线
 >
+> *指标说明*：sMAPE = `|实际 − 预测| ÷ mean(|实际|, |预测|)`（库内
+> `revenue_model.backtest.metrics.smape`，0–200% 刻度）。上面 driver 层的数字是
+> 预注册记录，当时用的是不除 2 的变体 `|实际 − 预测| ÷ (|实际| + |预测|)`——
+> 恰为库内定义的一半（换算过去是 1.5% / 7.1%、9.3% / 13.3%、6.0% / 21.9%）；
+> 总收入层的表格用的是库内定义。
+>
 > 完整记分牌：[docs/profile-validation.md](docs/profile-validation.md)
 
 ## 为什么做这个
@@ -64,10 +70,13 @@ Prompt skill 只描述方法；本库**就是方法本身**——数学写进代
 ![NVIDIA Gaming vs Data Center —— 真实 vs driver 外推](examples/nvda_demo/nvda_backtest.png)
 
 同一家公司、同一个公式、同一个引擎——**Gaming**（成熟市场）hold-out
-**sMAPE 1.0%**，**数据中心**（AI 范式跳变）差 6 倍，且**引擎在打开 hold-out
-之前就报警**，重定向到蒙特卡洛情景，Bull 尾把真实 $115B 框住。准确性是行业
-增长机制的属性——v0.16 把它编码为 10 个机制画像 × strong/adapt/weak 三档
-（[已外样本验证](docs/profile-validation.md)）。
+**sMAPE 2.0%**，**数据中心**（AI 范式跳变）**sMAPE 120%**（真实 $115B vs 外推
+$18B，差 6 倍），且**引擎在打开 hold-out 之前就报警**，重定向到蒙特卡洛情景，
+Bull 尾把真实值框住。准确性是行业增长机制的属性——v0.16 把它编码为 10 个
+机制画像 × strong/adapt/weak 三档（[已外样本验证](docs/profile-validation.md)）。
+
+*sMAPE = `|实际 − 预测| ÷ mean(|实际|, |预测|)`，0–200% 刻度——
+`python examples/nvda_demo/backtest_nvda.py`，训练 FY2019–23，留出 FY2024–25。*
 
 ## 60 秒上手
 
@@ -165,7 +174,8 @@ Python 3.9–3.13 · MIT 许可证 ·
 直接要一份带证据的排序候选清单（零依赖方法电池跑自身历史 + v0.18 行业
 带加分 + 近三年增速超 40% 时把 `regime_shift_tech` 钉在首位的
 hypergrowth 先验）；它只排序和解释，标签仍由分析师来打。demo 补全教学
-闭环（没标签 → 推荐对 → 1.0% sMAPE），`docs/profile-catalog.md` 由注册表
+闭环（没标签 → 推荐对 → 画像默认的 hold-out 落在 6.0% sMAPE，
+`examples/industry_demo`），`docs/profile-catalog.md` 由注册表
 *自动生成*——目录页永不与代码脱节。
 
 **已发布——v0.18（数据之锚）**：10 个画像中的 9 个挂上 `Benchmark` 数值带

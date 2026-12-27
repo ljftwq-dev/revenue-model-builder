@@ -2,9 +2,11 @@
 
 The flagship methodology doc (``docs/industry-fit-analysis.md``) proves that a
 driver tree's accuracy is a property of the *industry's growth mechanism*, not
-of the formula: same engine, same company — NVDA Gaming 1.0% sMAPE (trend
-market) vs Data Center 60% (AI regime shift). This module encodes that matrix
-as forecasting *behavior*:
+of the formula: same engine, same company — NVDA Gaming 2.0% sMAPE (trend
+market) vs Data Center 120% (AI regime shift). sMAPE is the library metric
+(``revenue_model.backtest.metrics.smape``, |a-f| / mean(|a|, |f|), 0-200%
+scale) and the numbers come from ``examples/nvda_demo``. This module encodes
+that matrix as forecasting *behavior*:
 
 - ``IndustryProfile`` — one industry's fit class (strong / adapt / weak),
   per-driver-kind default extrapolation methods, and industry-specific
@@ -160,7 +162,7 @@ def _ck_hypergrowth_base(seg: Segment) -> List[str]:
     c = _recent_cagr(seg.base.values)
     if c is not None and c > 0.25:
         return [f"base compounding +{c:.0%}/yr — hyper-growth like this is usually a "
-                f"regime shift (see NVDA Data Center, 60% hold-out sMAPE). Consider "
+                f"regime shift (see NVDA Data Center, 120% hold-out sMAPE). Consider "
                 f"tagging this segment 'regime_shift_tech' and reporting scenarios."]
     return []
 
@@ -288,7 +290,7 @@ INDUSTRY_PROFILES: Dict[str, IndustryProfile] = {
         label_zh="消费电子 / 硬件",
         fit="strong",
         fit_note="trend-driven: shipments, attach rates and ASPs continue their "
-                 "history (Luxun consumer-electronics hold-out −0.1% sMAPE)",
+                 "history (Luxun consumer-electronics hold-out error −0.1%)",
         defaults={
             BASE: ExtrapolationSpec("trend"),
             PENETRATION: ExtrapolationSpec("incremental", {"delta_pp": 0.02}),
@@ -312,7 +314,7 @@ INDUSTRY_PROFILES: Dict[str, IndustryProfile] = {
         label_en="Semiconductors (mature cycles)",
         label_zh="半导体（成熟周期）",
         fit="strong",
-        fit_note="mature-semi factors trend until they don't (NVDA Gaming 1.0% "
+        fit_note="mature-semi factors trend until they don't (NVDA Gaming 2.0% "
                  "sMAPE); ASPs hold rather than erode (pricing power per node), "
                  "attach rates are structural product-cycle choices (held)",
         defaults={
@@ -512,7 +514,7 @@ INDUSTRY_PROFILES: Dict[str, IndustryProfile] = {
         label_en="Regime-shift tech (AI inflection)",
         label_zh="范式跳变科技（AI 拐点）",
         fit="weak",
-        fit_note="NVDA Data Center: same formula as Gaming, 60% hold-out sMAPE "
+        fit_note="NVDA Data Center: same formula as Gaming, 120% hold-out sMAPE "
                  "(actual $115B vs trend $18B) — the breakout is not in the "
                  "training data, and no trend fit can recover it",
         advice="the point forecast below is a *baseline, not a forecast*: report "

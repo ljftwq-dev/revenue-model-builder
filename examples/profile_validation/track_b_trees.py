@@ -40,6 +40,12 @@ from revenue_model import (  # noqa: E402
     Driver, Segment, BASE, PENETRATION, SHARE, PRICE, implied_driver,
 )
 
+# Track B is scored with the library metric (revenue_model.backtest.metrics.smape,
+# |a-f| / mean(|a|,|f|)). NOTE: the published Track B table in
+# docs/profile-validation.md was computed in September 2026 with the un-halved
+# variant |a-f| / (|a|+|f|) — exactly half the library value — and is kept as
+# the pre-registered record; a re-run today prints the library scale.
+
 TEST_YEAR = 2025            # touched once by run_track_b.py
 HIST_END = 2024
 
@@ -276,8 +282,3 @@ MC_RANGES = {
     ("NVDA-DC", 2025): {"accelerator shipments": (3.0, 12.0),
                         "share": (0.78, 0.95), "GPU ASP": (9000, 22000)},
 }
-
-
-def smape(pred, actual):
-    return 100.0 * sum(abs(p - a) / (abs(p) + abs(a))
-                       for p, a in zip(pred, actual)) / len(pred)
