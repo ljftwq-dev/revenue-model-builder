@@ -16,6 +16,21 @@ breaks). Every suggestion carries its reasons as text lines.
 
 Soft by design: this ranks and explains, never tags for you — the analyst
 still makes the call (and can override anything downstream, as always).
+
+Scoring constants — judgment calls, not fitted on data (a test pins this
+table to the code, so a change is a deliberate, documented one):
+
+    _DRIVER_WEIGHT     base 1.0, price 0.8, penetration 0.2, share 0.1
+    _FIT_MULT          strong 1.0, adapt 0.8, weak 0.6
+    _BAND_BONUS 1.5 (revenue CAGR inside the band)
+    _BAND_NEAR_BONUS 0.5 (within 10pp of the band's P50)
+    _HYPER_GROWTH 0.4 (the override threshold), _HYPER_PRIOR 2.5 (its bonus)
+
+Caveats worth knowing before trusting a rank order: the battery scores one
+driver series at a time with ``min_train=2`` (three usable steps at the
+``_MIN_POINTS`` floor), and the band bonus reads a *3-yr* revenue CAGR
+against the *5-yr* Damodaran band for recency — the same caliber choice
+``benchmark_warnings`` documents (see its ``cagr_window``).
 """
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -61,7 +76,15 @@ _DRIVER_WEIGHT = {"base": 1.0, "price": 0.8, "penetration": 0.2, "share": 0.1}
 # the engine itself trusts (strong > adapt > weak)
 _FIT_MULT = {"strong": 1.0, "adapt": 0.8, "weak": 0.6}
 
+# Band-proximity bonus: inside the sourced band, or within 10pp of its P50
+_BAND_BONUS = 1.5
+_BAND_NEAR_BONUS = 0.5
+_BAND_NEAR_TOL = 0.10
+
+# Hypergrowth override: revenue CAGR above this threshold adds _HYPER_PRIOR
+# to regime_shift_tech, on top of everything else
 _HYPER_GROWTH = 0.40          # revenue CAGR above this triggers the override
+_HYPER_PRIOR = 2.5
 _MIN_POINTS = 4               # battery needs >=3; 4 keeps one real step
 
 
@@ -168,12 +191,12 @@ def suggest_profile(seg: Segment, top_k: int = 3
                          if b.metric == "revenue_cagr_5y"), None)
             if band is not None:
                 if band.p25 <= cagr <= band.p75:
-                    score += 1.5
+                    score += _BAND_BONUS
                     reasons.append(
                         f"revenue CAGR {cagr:+.0%}/yr inside the industry "
                         f"band {band.p25:.0%}-{band.p75:.0%} ({band.vintage})")
-                elif abs(cagr - band.p50) <= 0.10:
-                    score += 0.5
+                elif abs(cagr - band.p50) <= _BAND_NEAR_TOL:
+                    score += _BAND_NEAR_BONUS
         # hypergrowth prior (v0.16 lesson) — added AFTER the fit multiplier:
         # the prior matters most exactly where the profile's naive-trend
         # defaults lose on their own history
@@ -184,7 +207,7 @@ def suggest_profile(seg: Segment, top_k: int = 3
                 f"revenue CAGR {cagr:+.0%}/yr is regime-shift territory "
                 f"(>{_HYPER_GROWTH:.0%}) — the v0.16 lesson: trends don't "
                 f"survive breaks, scenarios do")
-        prior = 2.5 if (hyper and profile.key == "regime_shift_tech") else 0.0
+        prior = _HYPER_PRIOR if (hyper and profile.key == "regime_shift_tech") else 0.0
         scored.append(ProfileSuggestion(
             profile.key,
             round(score * _FIT_MULT[profile.fit] + prior, 3),
