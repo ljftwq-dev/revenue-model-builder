@@ -99,6 +99,16 @@ def test_dashboard_picks_named_segment(model):
     plt.close("all")
 
 
+def test_dashboard_accepts_model_wide_ranges(model):
+    """Ranges meant for the whole model (keys of other segments included) are
+    filtered down to the picked segment — simulate_segment itself now rejects
+    names that match no driver."""
+    wide = {**RANGES, "别的分部市占率": (0.10, 0.20)}
+    fig = plot_dashboard(model, year=2024, ranges=wide)
+    assert isinstance(fig, Figure)
+    plt.close("all")
+
+
 # ---- i18n (lang parameter on every plot function) --------------------------
 def test_plot_lang_en_produces_english_labels(seg, model):
     mc = simulate_segment(seg, 2024, RANGES, n=500, seed=0)

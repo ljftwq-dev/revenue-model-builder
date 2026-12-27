@@ -71,6 +71,21 @@ def _summarize(samples: List[float], year: int) -> MCResult:
     )
 
 
+def _check_ranges(names: set, ranges: Dict[str, Range], where: str) -> None:
+    """Reject range keys that match no driver.
+
+    A misspelled key used to be ignored silently: the "uncertain" driver never
+    varied and the simulation came back with a tight (or zero-width) band that
+    looked like a result. ``ranges={}`` stays legal — it is the explicit
+    "no uncertainty" request.
+    """
+    unknown = sorted(set(ranges) - names)
+    if unknown:
+        raise KeyError(
+            f"{where}: unknown range name(s) {unknown}; expected a subset of "
+            f"{sorted(names)}")
+
+
 def simulate_segment(segment: Segment, year: int, ranges: Dict[str, Range],
                      n: int = 10000, *, seed: int = 0) -> MCResult:
     """Monte Carlo for one segment's revenue in one year.
@@ -80,10 +95,14 @@ def simulate_segment(segment: Segment, year: int, ranges: Dict[str, Range],
     distribution of ``base × penetration × share × price`` (million yuan).
 
     Driver names are expected to be unique within the segment (Segment already
-    enforces this).
+    enforces this). A key that matches no driver raises ``KeyError`` (a typo
+    would otherwise leave that driver fixed without a word). ``ranges={}``
+    yields the deterministic point value (``stdev == 0``) by design.
     """
     if year not in segment.base.values:
         raise KeyError(f"{segment.name}: drivers have no value for year {year}")
+    _check_ranges({d.name for d in segment.drivers()}, ranges,
+                  f"segment {segment.name!r}")
     rng = random.Random(seed)
     factors = [(d, d.name in ranges) for d in segment.drivers()]
     samples: List[float] = []
@@ -108,7 +127,12 @@ def simulate_model(model: RevenueModel, year: int,
     line, because the residual is anchored to the reported total (a hard input,
     not uncertain). Use this to quantify how driver uncertainty propagates to
     the modeled portion of the business.
+
+    ``ranges`` keys must name a driver of at least one segment (``KeyError``
+    otherwise); a name shared by several segments perturbs it in each of them.
     """
+    names = {d.name for seg in model.segments for d in seg.drivers()}
+    _check_ranges(names, ranges, f"model {model.company!r}")
     rng = random.Random(seed)
     per_segment = [[(d, d.name in ranges) for d in seg.drivers()]
                    for seg in model.segments]
@@ -142,10 +166,13 @@ def tornado(segment: Segment, year: int,
     For each driver, revenue is recomputed at its low and high while the others
     stay at base, and results are ranked by swing descending — the classic
     tornado-chart ordering. Penetration/share highs are clipped to 1.0; drivers
-    absent from ``ranges`` are skipped. Fully deterministic.
+    absent from ``ranges`` are skipped, but a key that matches no driver raises
+    ``KeyError``. Fully deterministic.
     """
     if year not in segment.base.values:
         raise KeyError(f"{segment.name}: drivers have no value for year {year}")
+    _check_ranges({d.name for d in segment.drivers()}, ranges,
+                  f"segment {segment.name!r}")
     base_revenue = segment.revenue(year)
     items: List[SensitivityItem] = []
     for d in segment.drivers():

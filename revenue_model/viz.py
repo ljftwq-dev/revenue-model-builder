@@ -382,6 +382,8 @@ def plot_dashboard(
     default, or ``segment_name``) for the three single-segment charts, runs
     ``simulate_segment`` + ``tornado`` from the optional ``ranges`` (or sensible
     ±10% bands if omitted), and draws the model-wide forecast trajectory.
+    ``ranges`` may be model-wide: keys belonging to other segments are ignored
+    here (the engine itself would reject them).
 
     Returns the ``Figure`` (use ``fig.savefig(...)`` or ``st.pyplot(fig)``).
     """
@@ -389,7 +391,13 @@ def plot_dashboard(
 
     seg = _pick_segment(model, segment_name)
     yr = year or max(seg.base.years())
-    rng = ranges or _default_ranges(seg, yr)
+    if ranges:
+        # model-wide ranges are fine here: keep the keys this segment owns
+        # (simulate_segment / tornado reject names that match no driver)
+        own = {d.name for d in seg.drivers()}
+        rng = {k: v for k, v in ranges.items() if k in own}
+    else:
+        rng = _default_ranges(seg, yr)
 
     mc = simulate_segment(seg, yr, rng, n=10000, seed=0)
     items = tornado(seg, yr, rng)
