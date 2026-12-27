@@ -13,6 +13,11 @@ venv/
 
 site/
 
+# local env / secrets — keys never enter the repo
+.env
+.env.*
+!.env.example
+
 # PLTR live-drill workspace (PDF queue + digest cache, rebuilt 2026-09-14)
 examples/pltr_demo/workspace/
 # CEG second-company workspace (same rule: rebuilt, not committed —

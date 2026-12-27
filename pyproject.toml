@@ -37,7 +37,7 @@ data = ["akshare>=1.14"]
 scrape = ["playwright>=1.40"]
 pdf = ["PyMuPDF>=1.23"]
 qesa = ["pymysql>=1.0"]
-portal = ["fastapi>=0.110", "uvicorn>=0.29"]
+portal = ["fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.18"]
 webcast = ["playwright>=1.40", "yt-dlp>=2024.3"]
 asr = ["faster-whisper>=1.0"]
 
