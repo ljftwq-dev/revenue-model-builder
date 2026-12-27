@@ -127,6 +127,14 @@ and the wording of the benchmark-band warnings.
   way a release note should when earlier figures move.
 - CONTRIBUTING lists the generated files, the executed docs snippets and the
   demo-backed README numbers, with the commands that keep them true.
+- `docs/api.md` writes the one source path it contains with forward slashes
+  (`render_api.py` passed `os.path.relpath` through unconverted), so the page,
+  and the test that regenerates it, are the same on Windows and on CI's Linux
+  runners.
+- CI runs the Python 3.9 job on `ubuntu-24.04`. 3.9 is past end of life and is
+  not in the tool cache of the newer runner images ("not found for Ubuntu
+  26.04"), so that job failed before installing anything. `requires-python`
+  is unchanged; whether to keep declaring 3.9 is an open decision.
 
 ## [0.22.3] - 2026-09-21
 
