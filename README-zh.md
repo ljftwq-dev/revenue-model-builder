@@ -127,7 +127,7 @@ print(f"median {mc.median:.1f}  P5 {mc.percentiles['p5']:.1f}  P95 {mc.percentil
 median 158.7  P5 117.3  P95 199.0
 ```
 
-或看上方 GIF。CLI：`python -m revenue_model --help`——共 15 个子命令：模型类（`build`、`simulate`、`excel`、`docx`、`extract`）、市场适配器（`tushare`、`sec`、`akshare`）与信息层（`tenq`、`matrix`、`cards`、`chain`、`news`、`webcast`、`portal`）。
+或看上方 GIF。CLI：`python -m revenue_model --help`——共 15 个子命令：模型类（`build`、`simulate`、`excel`、`docx`、`extract`）、市场适配器（`tushare`、`sec`、`akshare`）与信息层（`tenq`、`matrix`、`cards`、`chain`、`news`、`webcast`、`portal`）。某个数字、指标或报错有疑问：[docs/faq.md](docs/faq.md)。
 
 ## 里面有什么
 

@@ -60,6 +60,7 @@ for r in model.validate_all():
 ## Documentation
 
 - :material-api: **[API Reference](api.md)** — every public class, function and constant, generated from the code
+- :material-frequently-asked-questions: **[FAQ](faq.md)** — the sMAPE scale, where the README's numbers come from, the `KeyError` on a mistyped range, and more
 - :material-scale-balance: **[Design Principles](design-principles.md)** — the five hard-won modeling rules (residual, ABC grading, incremental penetration, certainty pyramid, history-first)
 - :material-chart-line: **[Industry Fit Analysis](industry-fit-analysis.md)** — where driver trees work and where they break (the NVDA natural experiment)
 - :material-book-open-variant: **[Profile Catalog](profile-catalog.md)** — the 10 industry profiles, generated from the registry
