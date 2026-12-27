@@ -127,7 +127,11 @@ mc = simulate_segment(fc, 2024, {"market share": (0.10, 0.18)}, n=20000)
 print(mc.median, mc.percentiles["p5"], mc.percentiles["p95"])
 ```
 
-Or watch the GIF above. CLI: `python -m revenue_model {build, simulate, excel, docx, extract, sec, akshare, tushare}`.
+Or watch the GIF above. CLI: `python -m revenue_model --help` — 15
+subcommands: the model commands (`build`, `simulate`, `excel`, `docx`,
+`extract`), the market adapters (`tushare`, `sec`, `akshare`) and the
+information layer (`tenq`, `matrix`, `cards`, `chain`, `news`, `webcast`,
+`portal`).
 
 ## What's inside
 
@@ -250,12 +254,13 @@ from revenue_model import (
 #         reported_revenue={...}, industry="saas_subscription" | "40" | "银行")
 # Segment.revenue(year) -> float
 # RevenueModel.validate_all() -> [YearResult(segment_sum, residual, warnings)]
-# CLI: python -m revenue_model {build, simulate, excel, docx, extract,
-#                               sec, akshare, tushare}
+# CLI: python -m revenue_model --help  (15 subcommands: model, market
+#                               adapters, information layer)
 ```
 
 Layout: `revenue_model/` (engine) · `docs/` (methodology + validation
 reports) · `examples/` (NVDA, Luxun, industry demo, profile validation,
-backtest, ARR ladders) · tests (303, pure-stdlib CI).
+backtest, ARR ladders) · `tests/` (pytest; the stdlib core runs in CI with
+no extras, optional extras are exercised when installed).
 
 </details>

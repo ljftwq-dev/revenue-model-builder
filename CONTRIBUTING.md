@@ -13,8 +13,12 @@ point (see the README badge: `dependencies: 0`) — it makes the engine
 auditable, fast to install, and trivially portable. Do **not** add `numpy`,
 `pandas`, `scipy`, or any other third-party import to `revenue_model/` core.
 
-Optional capabilities live behind extras:
+Optional capabilities live behind extras (the authoritative list is
+`[project.optional-dependencies]` in `pyproject.toml`):
 - `[excel]` → `openpyxl` (only `excel_builder.py` and the `excel` CLI command)
+- `[docx]` / `[viz]` / `[app]` → python-docx + matplotlib / matplotlib / streamlit
+- `[backtest]` / `[data]` / `[scrape]` / `[pdf]` / `[qesa]` / `[portal]` /
+  `[webcast]` / `[asr]` → the adapters and the information layer
 - `[dev]` → `pytest`
 
 If your feature genuinely needs a dependency, put it behind a new extra and
@@ -26,7 +30,7 @@ import it lazily (see how `excel_builder.py` is imported inside `cmd_excel`).
 git clone https://github.com/ljftwq-dev/revenue-model-builder
 cd revenue-model-builder
 pip install -e ".[dev,excel]"     # core + pytest + openpyxl
-pytest -q                          # 35 tests, <1s
+pytest -q                          # the stdlib core needs no extras
 python -m revenue_model build      # smoke-test the CLI
 ```
 

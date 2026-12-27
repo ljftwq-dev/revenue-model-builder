@@ -112,7 +112,7 @@ mc = simulate_segment(fc, 2024, {"市占率": (0.10, 0.18)}, n=20000)
 print(mc.median, mc.percentiles["p5"], mc.percentiles["p95"])
 ```
 
-或看上方 GIF。CLI：`python -m revenue_model {build, simulate, excel, docx, extract, sec, akshare, tushare}`。
+或看上方 GIF。CLI：`python -m revenue_model --help`——共 15 个子命令：模型类（`build`、`simulate`、`excel`、`docx`、`extract`）、市场适配器（`tushare`、`sec`、`akshare`）与信息层（`tenq`、`matrix`、`cards`、`chain`、`news`、`webcast`、`portal`）。
 
 ## 里面有什么
 
@@ -221,12 +221,11 @@ from revenue_model import (
 #         reported_revenue={...}, industry="saas_subscription" | "40" | "银行")
 # Segment.revenue(年份) -> float
 # RevenueModel.validate_all() -> [YearResult(分项和, 差额行, 警告)]
-# CLI：python -m revenue_model {build, simulate, excel, docx, extract,
-#                               sec, akshare, tushare}
+# CLI：python -m revenue_model --help（15 个子命令：模型类、市场适配器、信息层）
 ```
 
 目录：`revenue_model/`（引擎）· `docs/`（方法论 + 验证报告）· `examples/`
-（NVDA、立讯、行业 demo、画像验证、回测、ARR 阶梯）· tests（303 个，
-纯标准库 CI）。
+（NVDA、立讯、行业 demo、画像验证、回测、ARR 阶梯）· `tests/`（pytest；
+标准库内核在 CI 里不带任何 extra 运行，可选 extra 装了就会被跑到）。
 
 </details>

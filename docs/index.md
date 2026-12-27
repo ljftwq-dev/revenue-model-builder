@@ -55,34 +55,53 @@ for r in model.validate_all():
 ```
 
 !!! tip "CLI"
-    Once installed: `python -m revenue_model {build, simulate, excel, extract}`.
+    Once installed: `python -m revenue_model --help` lists the 15 subcommands — the model commands (`build`, `simulate`, `excel`, `docx`, `extract`), the market adapters (`tushare`, `sec`, `akshare`) and the information layer (`tenq`, `matrix`, `cards`, `chain`, `news`, `webcast`, `portal`).
 
 ## Documentation
 
 - :material-scale-balance: **[Design Principles](design-principles.md)** — the five hard-won modeling rules (residual, ABC grading, incremental penetration, certainty pyramid, history-first)
+- :material-chart-line: **[Industry Fit Analysis](industry-fit-analysis.md)** — where driver trees work and where they break (the NVDA natural experiment)
+- :material-book-open-variant: **[Profile Catalog](profile-catalog.md)** — the 10 industry profiles, generated from the registry
+- :material-test-tube: **[Profile Validation (results)](profile-validation.md)** · [proposal](proposal-profile-validation.md) — the pre-registered 244-company out-of-sample test
+- :material-newspaper-variant-outline: **[News-Impact Validation](news-impact-validation.md)** — do 8-K events predict revenue? (a published null)
+- :material-robot-outline: **[Auto-Pipeline Cookbook](auto-pipeline.md)** · [proposal](proposal-auto-pipeline.md) — one call from raw segment data to a report
 - :material-file-document-outline: **[Segment Extraction Proposal](proposal-segment-extraction.md)** — annual-report → segment skeleton pipeline
-- :material-chart-line: **[Stochastic Revenue Design](plans/2026-07-28-stochastic-revenue-design.md)** — v0.2→v0.3 roadmap (Monte Carlo → financial stochastic processes)
+- :material-layers-outline: **[Information-Layer Proposal](proposal-information-layer.md)** — evidence cards and gates
+- :material-lightbulb-outline: **[Research Notes — Revenue Factor](research-notes-revenue-factor.md)**
+- :material-chart-timeline-variant: **Design plans** — [Stochastic Revenue (v0.2→v0.3)](plans/2026-07-28-stochastic-revenue-design.md) · [Information-Layer Codification (v0.21b)](plans/2026-09-13-information-layer-codification-design.md)
 
 ## Uncertainty
 
 Turn point forecasts into **distributions** and find out **which assumption
-matters most** — pure stdlib, no numpy:
+matters most** — pure stdlib, no numpy. Monte Carlo reads the drivers off the
+segment, so extend them first (industry defaults here), then hand it the
+honest low/high band per driver *name*:
 
 ```python
-from revenue_model import simulate_model, tornado
+from revenue_model import forecast_segment, simulate_segment, tornado
 
-mc = simulate_model(model, 2024, {"market share": (0.10, 0.18)}, n=20000, seed=0)
+seg.industry = "consumer_electronics"                # tag → default extrapolations
+fc = forecast_segment(seg, [2024, 2025])             # drivers extended (C-grade)
+mc = simulate_segment(fc, 2024, {"market share": (0.10, 0.18)}, n=20000, seed=0)
 print(mc.median, mc.percentiles["p5"], mc.percentiles["p95"])
+for item in tornado(fc, 2024, {"market share": (0.10, 0.18)}):
+    print(item.driver, item.swing)                   # revenue impact, ranked
 ```
+
+`simulate_model(model, year, ranges, ...)` does the same for the sum over
+segments; a key that matches no driver raises `KeyError` instead of being
+ignored.
 
 ## Backtesting
 
 How accurate is the forecast, really? The `backtest` extra runs **honest
-out-of-sample** evaluation — five methods (Naive / Linear / CAGR / Holt /
-ARIMA), pure-stdlib metrics (`sMAPE` as the headline, robust across scales),
-and real A-share data via the `data` extra (akshare, CSV-cached). Across ten
-companies spanning six growth regimes, adaptive methods (Holt / ARIMA) win all
-ten at ~14% sMAPE.
+out-of-sample** evaluation — seven methods (Naive / Linear / CAGR / Damped /
+DecelCAGR / Holt / ARIMA), pure-stdlib metrics (`sMAPE` as the headline:
+`|actual − forecast| ÷ mean(|actual|, |forecast|)`, 0–200% scale, robust
+across company sizes), and real A-share data via the `data` extra (akshare,
+CSV-cached). Across ten companies spanning six growth regimes, the adaptive
+methods of the original five-method battery (Holt / ARIMA) win all ten at
+~14% sMAPE.
 
 The finding sharpens the framework's positioning: on revenue **totals**,
 statistics wins — but the **driver decomposition** uniquely *locates structure*
