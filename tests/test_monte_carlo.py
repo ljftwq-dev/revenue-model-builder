@@ -91,6 +91,19 @@ def test_tornado_base_matches_revenue():
         assert it.base_revenue == pytest.approx(seg.revenue(2024))
 
 
+def test_tornado_base_is_the_driver_product_not_the_anchor():
+    """With a reported anchor for the year, Segment.revenue() returns the
+    anchor while low/high come from the driver product. base_revenue used to
+    take the anchor's caliber, so the waterfall deltas mixed the two."""
+    seg = _seg(10.0, 0.5, 0.2, 100)
+    seg.reported_revenue[2024] = 500.0                 # 5x the product (100)
+    items = tornado(seg, 2024, {"b": (8, 12)})
+    assert seg.revenue(2024) == 500.0                  # the anchor still wins
+    assert items[0].base_revenue == pytest.approx(100.0)
+    assert items[0].low_revenue == pytest.approx(80.0)
+    assert items[0].high_revenue == pytest.approx(120.0)
+
+
 def test_tornado_sorted_descending():
     seg = _seg(10.0, 0.5, 0.2, 100)
     items = tornado(seg, 2024, {"b": (8, 12), "p": (0.4, 0.6),

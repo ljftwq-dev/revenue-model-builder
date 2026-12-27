@@ -20,7 +20,7 @@ Two complementary views of uncertainty:
 import random
 import statistics
 from dataclasses import dataclass, field
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from .driver import PENETRATION, SHARE
 from .model import RevenueModel
@@ -168,12 +168,18 @@ def tornado(segment: Segment, year: int,
     tornado-chart ordering. Penetration/share highs are clipped to 1.0; drivers
     absent from ``ranges`` are skipped, but a key that matches no driver raises
     ``KeyError``. Fully deterministic.
+
+    ``base_revenue`` is the driver *product* for the year, the same caliber
+    as ``low_revenue`` / ``high_revenue``. A reported anchor for the year is
+    ignored: an anchor makes :meth:`Segment.revenue` return the reported
+    figure, but moving a driver can only move the product underneath it, so
+    the swings are always measured around the product.
     """
     if year not in segment.base.values:
         raise KeyError(f"{segment.name}: drivers have no value for year {year}")
     _check_ranges({d.name for d in segment.drivers()}, ranges,
                   f"segment {segment.name!r}")
-    base_revenue = segment.revenue(year)
+    base_revenue = _revenue_with(segment, year)
     items: List[SensitivityItem] = []
     for d in segment.drivers():
         if d.name not in ranges:
@@ -192,9 +198,10 @@ def tornado(segment: Segment, year: int,
     return items
 
 
-def _revenue_with(segment: Segment, year: int, driver_name: str,
-                  override: float) -> float:
-    """Segment revenue with one driver replaced by ``override``."""
+def _revenue_with(segment: Segment, year: int, driver_name: Optional[str] = None,
+                  override: float = 1.0) -> float:
+    """Driver product for ``year`` with one driver replaced by ``override``
+    (no ``driver_name`` = every driver at its point value)."""
     prod = 1.0
     for d in segment.drivers():
         prod *= override if d.name == driver_name else d.get(year)
