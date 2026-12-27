@@ -22,7 +22,6 @@ verbatim for experiment reproducibility; import the canonical classes from
 ``revenue_model.backtest`` instead.
 """
 import math
-from typing import List, Sequence
 
 from revenue_model.backtest.methods import ForecastMethod, _ols
 

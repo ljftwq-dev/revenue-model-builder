@@ -24,7 +24,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, ROOT)
 
 from revenue_model import (Driver, Segment, BASE, PENETRATION, SHARE, PRICE,
-                           LEVEL_C, MacroBinding, RevisionSuggestion,
+                           MacroBinding, RevisionSuggestion,
                            QesaStore, suggest_revisions, apply_revision)
 
 FORECAST_YEARS = [2026, 2027, 2028]
@@ -143,7 +143,7 @@ def main():
                 window_years=s0.binding.window_years),
             shock_date=s0.shock_date, shock_yoy=s0.shock_yoy,
             shock_delta_pp=s0.shock_delta_pp, implied_pp=agg_pp)
-        for key, seg in rev_segs.items():
+        for seg in rev_segs.values():
             for d in seg.drivers():
                 if d.name == target:
                     d2 = apply_revision(d, combined, FORECAST_YEARS)

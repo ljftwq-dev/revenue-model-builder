@@ -24,7 +24,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, ROOT)
 
 from revenue_model import (Driver, Segment, BASE, PENETRATION, SHARE, PRICE,
-                           MacroBinding, RevisionSuggestion, QesaStore,
+                           MacroBinding, QesaStore,
                            suggest_revisions, apply_revision)
 
 FORECAST_YEARS = [2026, 2027, 2028]

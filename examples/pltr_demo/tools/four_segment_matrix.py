@@ -111,7 +111,7 @@ def main() -> int:
     out = queue / "four_segment_matrix.txt"
     out.write_text("\n".join(f"{t}: {v}" for t, v in rows.items()),
                    encoding="utf-8")
-    print(f"\nY/Y by segment:")
+    print("\nY/Y by segment:")
     for cur, pri in (("Q1_26", "Q1_25"), ("Q2_26", "Q2_25")):
         parts = [f"{lbl} {rows[cur][f] / rows[pri][f] - 1:+.0%}"
                  for f, lbl in (("usc", "US_Comm"), ("icomm", "Int_Comm"),

@@ -280,10 +280,9 @@ def main():
             # leaver: CIK via SEC (current tickers file, then EDGAR old-ticker
             # search for acquired/renamed names), then SIC via companyfacts
             try:
-                cik, title = sec_adapter.fetch_cik(t)
+                cik, _title = sec_adapter.fetch_cik(t)
             except Exception:
                 cik = _cik_via_edgar_search(t)
-                title = "leaver"
             if cik is None:
                 excluded += 1
                 audit.append(f"EXCLUDED(no cik) {t}: not in tickers file nor EDGAR search")

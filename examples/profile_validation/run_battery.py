@@ -123,7 +123,7 @@ def run():
     for r in sub:
         per_co[(r["ticker"], r["fit"], r["year"])][r["method"]] = r["smape"]
     wins = defaultdict(lambda: defaultdict(int))
-    for (t, f, y), d in per_co.items():
+    for (_t, f, _y), d in per_co.items():
         best = min(d, key=d.get)
         wins[f][best] += 1
     for f in ("strong", "adapt", "weak"):

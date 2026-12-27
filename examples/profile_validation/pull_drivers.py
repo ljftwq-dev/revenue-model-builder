@@ -51,7 +51,7 @@ def instant_concept(cik, tag):
     url = f"https://data.sec.gov/api/xbrl/companyconcept/CIK{cik:010d}/us-gaap/{tag}.json"
     d = _get(url)
     out = {}
-    for unit, vals in d["units"].items():
+    for vals in d["units"].values():
         for v in vals:
             if v.get("form") != "10-K":
                 continue
