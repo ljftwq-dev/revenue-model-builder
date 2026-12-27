@@ -6,7 +6,6 @@ Run:  python run_track_b.py
 Out:  data/track_b_results.txt, data/track_b_summary.csv
 """
 import csv
-import math
 import os
 import sys
 
@@ -16,7 +15,6 @@ sys.path.insert(0, ROOT)
 
 from revenue_model import (  # noqa: E402
     forecast_segment, check_segment, segment_warnings, simulate_segment,
-    scenarios,
 )
 from revenue_model.backtest.metrics import smape  # noqa: E402
 from track_b_trees import build_trees, MC_RANGES  # noqa: E402

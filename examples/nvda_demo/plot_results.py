@@ -77,7 +77,6 @@ def _extrapolate(seg):
 
 def main():
     rows = _read(os.path.join(DATA, "segments.csv"))
-    years = [int(r["fiscal_year"]) for r in rows]
     gaming_actual = {int(r["fiscal_year"]): float(r["gaming"]) for r in rows}
     dc_actual = {int(r["fiscal_year"]): float(r["dc"]) for r in rows}
 

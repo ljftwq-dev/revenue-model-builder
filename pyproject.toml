@@ -66,7 +66,9 @@ select = ["E4", "E7", "E9", "F", "B"]
 ignore = ["E741"]
 
 [tool.ruff.lint.per-file-ignores]
-"examples/*" = ["B023"]
+# examples/: B023 (closures over loop vars in plot helpers) and E402 (every
+# demo inserts the repo root on sys.path before importing the package)
+"examples/*" = ["B023", "E402"]
 "tests/test_viz.py" = ["E402"]   # matplotlib.use("Agg") must precede pyplot imports
 
 [tool.mypy]

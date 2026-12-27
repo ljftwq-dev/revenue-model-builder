@@ -27,7 +27,6 @@ Out:  data/analysis_summary.txt (findings file, cited by the report)
 import csv
 import math
 import os
-import sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -147,7 +146,7 @@ def win_table(rows, title, out):
         meta[r["ticker"]] = (r["profile"], r["fit"])
         per_co[(r["ticker"], r["year"])][r["method"]] = float(r["smape"])
     wins = defaultdict(lambda: defaultdict(int))
-    for (t, y), d in per_co.items():
+    for (t, _y), d in per_co.items():
         best = min(d, key=d.get)
         wins[meta[t][0]][best] += 1
     lines = ["=" * 88, f" {title}", "=" * 88]

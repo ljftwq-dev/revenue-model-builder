@@ -29,7 +29,9 @@ jobs:
           ruff mypy "httpx>=0.27,<0.29"
 
       - name: Lint (G1 code gate)
-        run: ruff check revenue_model tests
+        # examples/ included since 2026-12 (unused imports/variables only;
+        # sys.path-before-import is ignored there)
+        run: ruff check revenue_model tests examples
 
       - name: Typecheck kernel (G1)
         run: mypy

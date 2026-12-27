@@ -54,7 +54,6 @@ def main():
     # M3 path (baseline, events implicit)
     arrs = [arr_jan, arr_jan * f_early, arr_mar,
             arr_mar * f_late, arr_mar * f_late ** 2, arr_mar * f_late ** 3]
-    m3 = sum(arrs) / 12.0
 
     # Counterfactual: strip the Feb price jump from the Jan->Mar segment
     # (Mar->Jul assumed price-flat: hikes were front-loaded Jan-Mar)
