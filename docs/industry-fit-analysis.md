@@ -246,9 +246,15 @@ stored inside the band.
 
 > last-3y revenue CAGR **+50%/yr** sits ABOVE the industry band
 > **10%–11%/yr** (P50 10%; cluster: Semiconductor, Semiconductor Equip
-> (97 firms); 2026-01, grade B) — beating the industry needs a story
-> (share gains, pricing power, a new segment); carry it into the driver
-> tree explicitly, don't let the trend imply it.
+> (97 firms); 5-yr revenue CAGR band, 2026-01, grade B) — beating the
+> industry needs a story (share gains, pricing power, a new segment); carry it
+> into the driver tree explicitly, don't let the trend imply it.
+
+The read is deliberately a *3-year* CAGR — a late breakout must not be
+diluted by older years — set against a *5-year* band, so it is a recency
+signal rather than a like-for-like test; the warning names both horizons.
+`benchmark_warnings(..., cagr_window=5)` gives the like-for-like read when
+the history is long enough.
 
 In-band → silence; out-of-band → one line per side, citation inside the
 text; the heuristic checks stay as the backstop layer for profiles and
