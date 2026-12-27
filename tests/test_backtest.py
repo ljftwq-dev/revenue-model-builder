@@ -42,6 +42,16 @@ def test_smape_bounded_and_symmetric():
     assert 0.0 <= s1 <= 2.0
 
 
+def test_smape_docstring_examples():
+    """The numbers quoted in smape's docstring — argument symmetry, the
+    over/under asymmetry, the 0–2 bounds, MAPE's blow-up — are what returns."""
+    assert metrics.smape([100], [150]) == pytest.approx(0.4)
+    assert metrics.smape([100], [50]) == pytest.approx(2 / 3)
+    assert metrics.smape([100], [0]) == pytest.approx(2.0)      # zero forecast
+    assert metrics.smape([100], [100]) == pytest.approx(0.0)
+    assert metrics.mape([1], [150]) == pytest.approx(149.0)     # 14,900%
+
+
 def test_r_squared_perfect_and_negative():
     assert metrics.r_squared([1, 2, 3], [1, 2, 3]) == pytest.approx(1.0)
     # predicting the mean -> R2 = 0
