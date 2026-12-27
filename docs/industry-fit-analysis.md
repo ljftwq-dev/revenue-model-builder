@@ -108,14 +108,22 @@ whose Bull tail (P90) captures the actual FY2024-FY2025 breakout — the point
 forecast collapsed, the scenario band framed the truth.
 
 ```python
-from revenue_model import simulate_segment, scenarios
-mc = simulate_segment(seg, year, driver_ranges, n=5000, seed=0)
+from revenue_model import (Driver, Segment, BASE, PENETRATION, SHARE, PRICE,
+                           simulate_segment, scenarios)
+
+seg = Segment("AI accelerators",
+              base=Driver("accelerator shipments", BASE, {2025: 3.0}),
+              penetration=Driver("penetration", PENETRATION, {2025: 1.0}),
+              share=Driver("share", SHARE, {2025: 0.85}),
+              price=Driver("GPU ASP", PRICE, {2025: 15000.0}))
+driver_ranges = {"accelerator shipments": (3.0, 12.0),   # honest C-grade
+                 "share": (0.78, 0.95), "GPU ASP": (9000, 22000)}
+mc = simulate_segment(seg, 2025, driver_ranges, n=5000, seed=0)
 bear, base, bull = scenarios(mc)   # P10, median, P90 — straight from the distribution
 ```
 
-*(`seg` is any `Segment` whose drivers cover `year`; `driver_ranges` maps
-driver names to honest `(low, high)` bands. The runnable version — Data
-Center, FY2024–25 — is `python examples/nvda_demo/backtest_nvda.py`.)*
+*(The runnable demo — Data Center, FY2024–25 — is
+`python examples/nvda_demo/backtest_nvda.py`.)*
 
 **2. Leading-indicator monitoring.** Track the *drivers of the drivers* — the
 upstream signals (capex commitments, order books, capacity announcements) that

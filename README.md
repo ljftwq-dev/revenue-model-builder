@@ -119,12 +119,27 @@ seg = Segment(
 )
 model = RevenueModel("DemoCo", [seg], total_revenue={2022: 78.0, 2023: 163.0})
 
-print(model.validate_all())               # Σ segments + residual == reported
+for r in model.validate_all():            # Σ segments + residual == reported
+    print(r.year, f"segments {r.segment_sum:.1f} + residual {r.residual:.1f}"
+          f" = total {r.total_revenue:.1f}", r.warnings or "ok")
+
 fc = forecast_segment(seg, [2024, 2025])  # industry-default extrapolations
-for w in segment_warnings(fc):            # fit verdict, before you forecast
-    print(w)
+for w in segment_warnings(fc, history_end=2023):   # fit verdict, before you forecast
+    print("-", w)
+
 mc = simulate_segment(fc, 2024, {"market share": (0.10, 0.18)}, n=20000)
-print(mc.median, mc.percentiles["p5"], mc.percentiles["p95"])
+print(f"median {mc.median:.1f}  P5 {mc.percentiles['p5']:.1f}  P95 {mc.percentiles['p95']:.1f}")
+```
+
+Output (verified by `tests/test_doc_snippets.py`, which runs this page's code):
+
+```text
+2022 segments 52.8 + residual 25.2 = total 78.0 ok
+2023 segments 102.7 + residual 60.3 = total 163.0 ok
+- [consumer_electronics] strong fit — trend-driven: shipments, attach rates and ASPs continue their history (Luxun consumer-electronics hold-out error −0.1%).
+- last-3y revenue CAGR +94%/yr sits ABOVE the industry band 4%-7%/yr (P50 7%; cluster: Electronics (Consumer & Office), Electronics (General), Computers/Peripherals, Office Equipment & Services (172 firms); 5-yr revenue CAGR band, 2026-01, grade B) — beating the industry needs a story (share gains, pricing power, a new segment); carry it into the driver tree explicitly, don't let the trend imply it.
+- forecast-window revenue growth +28%/yr sits ABOVE the industry band 1%-20%/yr (P50 10%; cluster: Electronics (Consumer & Office), Electronics (General), Computers/Peripherals, Office Equipment & Services (172 firms); 2-yr expected-growth band, 2026-01, grade B) — beating the industry needs a story (share gains, pricing power, a new segment); carry it into the driver tree explicitly, don't let the trend imply it.
+median 158.7  P5 117.3  P95 199.0
 ```
 
 Or watch the GIF above. CLI: `python -m revenue_model --help` — 15

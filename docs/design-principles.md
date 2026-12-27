@@ -258,10 +258,18 @@ exactly what the Monte Carlo module consumes — the band is passed per call
 rather than stored on the `Driver`:
 
 ```python
-from revenue_model import simulate_segment, tornado
+from revenue_model import (Driver, Segment, BASE, PENETRATION, SHARE, PRICE,
+                           simulate_segment, tornado)
 
-mc = simulate_segment(seg, 2024, {"penetration": (0.07, 0.12)}, n=10000, seed=0)
-items = tornado(seg, 2024, {"penetration": (0.07, 0.12)})   # revenue impact
+seg = Segment("cockpit",
+              base=Driver("car sales", BASE, {2024: 24.0}),
+              penetration=Driver("DMS pen", PENETRATION, {2024: 0.08}),
+              share=Driver("share", SHARE, {2024: 0.12}),
+              price=Driver("ASP", PRICE, {2024: 620.0}))
+bands = {"DMS pen": (0.07, 0.12)}                      # ± uncertainty
+mc = simulate_segment(seg, 2024, bands, n=10000, seed=0)
+for item in tornado(seg, 2024, bands):
+    print(item.driver, item.swing)                     # revenue impact
 ```
 
 ### S-curve adoption (the deeper why behind Principle 3)
