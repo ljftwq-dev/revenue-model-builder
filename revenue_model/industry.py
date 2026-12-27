@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 import math
 from typing import Callable, Dict, List, Optional, Tuple
 
-from .driver import BASE, PENETRATION, SHARE, PRICE, Driver, DriverKind
+from .driver import BASE, PENETRATION, SHARE, PRICE, LEVEL_C, Driver, DriverKind
 from .segment import Segment
 
 __all__ = [
@@ -620,16 +620,54 @@ def _logistic_t0_through_last(driver: Driver, *, L: float, k: float) -> float:
     return last_yr + math.log(L / last_val - 1.0) / k
 
 
+def _missing_runs(driver: Driver, years: List[int]) -> List[List[int]]:
+    """Target years a driver does not cover, split at hand-filled target years.
+
+    Each run is extrapolated in one call (so a multi-year horizon compounds
+    exactly as before); a hand-filled year between two gaps starts a new run,
+    which then continues from that hand value instead of jumping over it.
+    """
+    runs: List[List[int]] = []
+    for y in sorted(set(years)):
+        if y in driver.values:
+            if runs and runs[-1]:
+                runs.append([])
+            continue
+        if not runs:
+            runs.append([])
+        runs[-1].append(y)
+    return [r for r in runs if r]
+
+
 def _apply_spec(driver: Driver, years: List[int], spec: ExtrapolationSpec) -> Driver:
     """Dispatch an ExtrapolationSpec to its Driver.extrapolate_* method.
 
     Soft-default rule: a driver the analyst already extended to *all* target
     years wins untouched — no spec params are even resolved (a hand-held
     structural constant must not trip, say, a logistic anchor check).
-    Partial coverage still gets spec treatment for the missing years.
+    Partial coverage: the spec fills only the years the driver does not cover
+    yet, continuing from the latest known year before each gap; hand-filled
+    years survive under every method (the ``trend`` / ``logistic`` branches
+    used to re-extrapolate the whole window and overwrite them).
     """
     if years and all(y in driver.values for y in years):
         return driver
+    out = driver
+    for run in _missing_runs(driver, years):
+        known = {y: v for y, v in out.values.items() if y < run[0]}
+        if not known:
+            raise ValueError(
+                f"driver {driver.name!r}: no known year before {run[0]} to "
+                f"extrapolate from — history must precede the forecast window")
+        base = Driver(out.name, out.kind, known, out.level, out.unit, out.source)
+        filled = _dispatch_spec(base, run, spec)
+        out = Driver(out.name, out.kind,
+                     {**out.values, **{y: filled.values[y] for y in run}},
+                     level=LEVEL_C, unit=out.unit, source=filled.source)
+    return out
+
+
+def _dispatch_spec(driver: Driver, years: List[int], spec: ExtrapolationSpec) -> Driver:
     p = _resolve_params(spec.params, driver)
     if spec.method == "incremental":
         return driver.extrapolate_incremental(years, p.get("delta_pp", 0.02))
@@ -661,8 +699,9 @@ def forecast_segment(seg: Segment, years: List[int],
     Soft defaults (v0.16 design rule): every driver already extended by hand —
     or extended here — stays overridable; call the ``Driver.extrapolate_*``
     methods yourself on the returned segment to override any factor. Only
-    years beyond each driver's last known year are added; history is never
-    touched. Profile resolution order: explicit ``profile=`` → the segment's
+    years a driver does not cover yet are added; history and hand-filled
+    target years are never touched (the defaults continue from them).
+    Profile resolution order: explicit ``profile=`` → the segment's
     ``industry`` tag → ValueError.
     """
     if profile is None:
