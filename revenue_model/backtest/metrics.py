@@ -8,14 +8,18 @@ right metric and reading it honestly.
 Why sMAPE is the headline number, not MAPE:
     MAPE = |a - f| / |a| blows up when actual is small — the early years of a
     high-growth name (Luxun, BYD) sit at a few 亿 and would dominate the mean.
-    sMAPE = |a - f| / ((|a| + |f|) / 2) is bounded in [0, 2], symmetric in
-    over- vs under-prediction, and stable across orders of magnitude — the
-    standard robust choice for revenue series. Read as a fraction (×100 for %).
+    sMAPE = |a - f| / ((|a| + |f|) / 2) is bounded in [0, 2], symmetric in its
+    two arguments, and stable across orders of magnitude — the standard robust
+    choice for revenue series. Read as a fraction (×100 for %).
 
 MAE / RMSE stay in the series' units (million yuan): "how many 亿 off". They
 are *scale-dependent* and not comparable across companies of different size;
 sMAPE is. R² can go negative — a forecast worse than "predict the mean" earns
 R² < 0, which is itself informative.
+
+One definition per repo: every number this project publishes is on the
+``smape`` below (the ``/ 2`` in the denominator). The variant without it is
+exactly half as large — see :func:`smape`.
 """
 
 import math
@@ -63,8 +67,30 @@ def mape(actual: Sequence[float], forecast: Sequence[float]) -> float:
 def smape(actual: Sequence[float], forecast: Sequence[float]) -> float:
     """Symmetric MAPE as a fraction, bounded in [0, 2].
 
-    Robust to small actuals and symmetric in sign of error. The recommended
-    headline accuracy metric for cross-company revenue backtests.
+    sMAPE = mean over the pairs of ``|a - f| / ((|a| + |f|) / 2)``.
+
+    The halved denominator is the definition on Wikipedia and in Hyndman &
+    Koehler (2006), *Another look at measures of forecast accuracy*: the value
+    runs from 0 (perfect) to 2 (a forecast of zero against a positive actual,
+    or vice versa), i.e. 0–200% as a percentage. A common variant drops the
+    ``/ 2`` and runs 0–1; it is exactly half of this one. Everything this
+    project publishes uses the definition here.
+
+    "Symmetric" means symmetric in its *arguments*: swapping actual and
+    forecast changes nothing. It is not symmetric in the direction of the
+    miss — against an actual of 100, a forecast of 150 scores 0.40 but a
+    forecast of 50 scores 0.67 (Goodwin & Lawton, 1999). It is still far
+    tamer than MAPE, which explodes as the actual approaches zero (a
+    forecast of 150 against an actual of 1 is a 14,900% MAPE).
+
+    Pairs where actual and forecast are both ~0 are skipped; a series made
+    only of such pairs returns 0.0. The recommended headline accuracy metric
+    for cross-company revenue backtests.
+
+    Example:
+        smape([100], [150])   # 0.4
+        smape([150], [100])   # 0.4 — argument order does not matter
+        smape([100], [50])    # 0.667
     """
     a, f = _paired(actual, forecast)
     total, n = 0.0, 0
