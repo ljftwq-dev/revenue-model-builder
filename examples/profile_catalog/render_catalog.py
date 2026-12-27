@@ -25,7 +25,9 @@ def _fmt_pct(x: float) -> str:
     return f"{x:.1%}"
 
 
-def main() -> None:
+def render() -> str:
+    """docs/profile-catalog.md as text — the test-suite compares it with the
+    committed page, so the two cannot drift apart."""
     lines: list[str] = []
     lines.append("# Profile catalog")
     lines.append("")
@@ -83,9 +85,14 @@ def main() -> None:
             lines.append(f"> **When fit is weak**: {p.advice}")
             lines.append("")
 
-    with open(OUT, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
-    print(f"wrote {OUT} ({len(lines)} lines, "
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    text = render()
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    print(f"wrote {OUT} ({len(text.splitlines())} lines, "
           f"{len(INDUSTRY_PROFILES)} profiles)")
 
 
