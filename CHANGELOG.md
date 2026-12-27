@@ -15,6 +15,61 @@ All notable changes to this project are documented here. The format is based on
   p5/p11). Page discovery is now by glob; gaps just skip. The audit
   also backfilled the three never-digested pages and one missed Aug-5
   8-K exhibit: the CEG workspace settled at 2,734 verified cards.
+- **One sMAPE definition everywhere** (2026-12 review). The library metric
+  (`revenue_model.backtest.metrics.smape`, `|a-f| / mean(|a|,|f|)`, 0-200%
+  scale) is now the only one in the repo. Three example scripts
+  (`examples/nvda_demo/backtest_nvda.py`, `examples/industry_demo/
+  industry_demo.py`, `examples/profile_validation/track_b_trees.py`) each
+  carried a private un-halved variant (`|a-f| / (|a|+|f|)`, exactly half the
+  library value), so every headline built on them read half the library's
+  own number. NVDA Gaming 1.0% / Data Center 60% are 2.0% / 120% on the
+  library scale (the industry-demo profile defaults: 6.0% / 115.9%); README
+  (EN/ZH), the docs, the profile fit notes and the chart caption now carry
+  the library-scale numbers and state the formula. The pre-registered Track
+  B table in `docs/profile-validation.md` keeps its published numbers as the
+  record and gains a library-scale column plus a reproducibility note (five
+  of six trees reproduce bit-for-bit; NFLX moved with the v0.17 `net_growth`
+  default). The Luxun "−0.1% sMAPE" was a signed hold-out error and is now
+  labelled as one.
+- **Hand-filled forecast years survive partial coverage in
+  `forecast_segment`**. With only some target years hand-filled, the
+  `trend` branch re-fitted the whole series and overwrote the analyst's
+  value (a hand-filled 240 on a 100/110/120 history came back as 207); the
+  `logistic` branch re-derived it. Defaults now fill only the years a driver
+  does not cover yet, continuing from the latest known year before each gap,
+  under every profile and driver kind (a 40-case parametrized test pins it).
+- **Silent inputs fail loudly**:
+  - Monte Carlo `ranges` keys that match no driver raise `KeyError` in
+    `simulate_segment` / `simulate_model` / `tornado` — a typo used to leave
+    the driver fixed and return a tight, convincing band. `ranges={}` still
+    means "no uncertainty". `plot_dashboard` filters model-wide ranges per
+    segment before calling them.
+  - `Driver` rejects NaN/inf values and `level` outside A/B/C.
+  - `RevenueModel.validate` flags non-finite segment revenue or totals (NaN
+    passes every comparison, so a poisoned driver used to validate "clean"
+    with zero warnings).
+  - `implied_driver` names the zero driver(s) instead of raising a bare
+    `ZeroDivisionError`.
+- **`[portal]` extra ships `python-multipart`**. `create_app()` registers a
+  file-upload route and FastAPI refuses to build it without python-multipart,
+  so the extra as published could not start the portal on a clean install.
+- Docs drift: the 0.6.0 entry's `docx -o memo.docx` was never a valid
+  invocation (the output path is positional); `docs/index.md` listed 4 of
+  15 subcommands and "five methods" (seven since v0.17) and linked three of
+  the thirteen pages behind it; `proposal-auto-pipeline.md` read "60x sMAPE"
+  where it meant 60%.
+
+### Added
+- `tests/test_docs_sync.py`: the CLI subcommand lists in the READMEs and the
+  docs landing page are checked against `build_parser()`, the extras named
+  in the install lines against `pyproject.toml`, and the `[portal]` extra
+  against FastAPI's form dependency.
+
+### Changed
+- README, README-zh and CONTRIBUTING no longer hardcode a test count
+  ("303", "35") — both were stale.
+- CI installs the `[portal]` extra plus httpx so the eight portal tests run
+  instead of skipping; `.gitignore` now ignores `.env`.
 
 ## [0.22.3] - 2026-09-21
 
