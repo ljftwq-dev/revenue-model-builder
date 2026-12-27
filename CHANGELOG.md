@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+**Some entries change reported numbers** — anything copied from an earlier
+version needs re-reading: the sMAPE restatement (every headline built on the
+example scripts doubles), `tornado()`'s `base_revenue` for anchored years,
+and the wording of the benchmark-band warnings.
+
 ### Fixed
 - **`cards` browse no longer drops pages after a cache gap** (found by
   the 2026-09-21 post-release audit): a transient backend failure
@@ -90,6 +95,16 @@ All notable changes to this project are documented here. The format is based on
   stays 3 years (recency), and the warning text now names both horizons
   ("last-3y revenue CAGR … 5-yr revenue CAGR band") — it never said the
   band was a 5-year metric.
+- **FAQ page** (`docs/faq.md`, in the site nav): the questions this review
+  kept raising — the two sMAPE definitions, what a 120% sMAPE means, which
+  command produces each README number, the `KeyError` on a mistyped range,
+  hand-filled years, the 3-yr-vs-5-yr band read, how to reproduce the
+  validation, and which extras are heavy. Its code blocks are executed by
+  the test-suite like every other docs page.
+- `tests/test_examples.py`: the offline NVDA and industry demos are run by
+  the suite, their printed sMAPE figures are checked against the READMEs,
+  and the generated profile catalog against a fresh render
+  (`examples/profile_catalog/render_catalog.py` now exposes `render()`).
 
 ### Changed
 - README, README-zh and CONTRIBUTING no longer hardcode a test count
@@ -108,6 +123,10 @@ All notable changes to this project are documented here. The format is based on
 - CI lints `examples/` with the same pinned ruleset (E402 is ignored there:
   every demo puts the repo root on `sys.path` before importing). 16 unused
   imports / variables / loop variables cleaned up in the examples.
+- The Unreleased section opens with a "changes reported numbers" flag, the
+  way a release note should when earlier figures move.
+- CONTRIBUTING lists the generated files, the executed docs snippets and the
+  demo-backed README numbers, with the commands that keep them true.
 
 ## [0.22.3] - 2026-09-21
 
