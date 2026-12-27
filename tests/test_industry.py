@@ -113,6 +113,62 @@ class TestForecastSegment:
         assert 2026 in out.penetration.values               # 2026 filled by spec
         assert out.penetration.values[2026] != 1.0          # actually modeled
 
+    @pytest.mark.parametrize("profile", sorted(INDUSTRY_PROFILES))
+    @pytest.mark.parametrize("kind", [BASE, PENETRATION, SHARE, PRICE])
+    def test_partial_hand_fill_survives_every_method(self, profile, kind):
+        """Soft-default contract, every profile x driver kind: a year the
+        analyst hand-filled is kept verbatim and the default fills only the
+        years after it. Regression: the ``trend`` / ``logistic`` branches used
+        to re-extrapolate the whole window and overwrite the hand value."""
+        hist = {BASE: {2022: 100.0, 2023: 110.0, 2024: 120.0},
+                PENETRATION: {2022: 0.10, 2023: 0.13, 2024: 0.16},
+                SHARE: {2022: 0.20, 2023: 0.20, 2024: 0.20},
+                PRICE: {2022: 100.0, 2023: 100.0, 2024: 100.0}}
+        hand = hist[kind][2024] * 1.5
+        hist[kind][2025] = hand
+        kw = {BASE: "base", PENETRATION: "pen", SHARE: "share", PRICE: "price"}[kind]
+        seg = _seg(profile, **{kw: Driver("d", kind, hist[kind], level="A")})
+        out = forecast_segment(seg, YEARS)
+        d = getattr(out, kind)
+        assert d.values[2025] == hand
+        assert math.isfinite(d.values[2026])
+        assert [d.values[y] for y in (2022, 2023, 2024)] == \
+            [hist[kind][y] for y in (2022, 2023, 2024)]
+
+    def test_partial_hand_fill_is_the_new_anchor(self):
+        """The default continues from the hand value, not from stale history."""
+        base = Driver("base", BASE,
+                      {2022: 100.0, 2023: 110.0, 2024: 120.0, 2025: 200.0}, level="A")
+        # financial_interest BASE = geometric +8%/yr off the last known year
+        out = forecast_segment(_seg("financial_interest", base=base), YEARS)
+        assert out.base.values[2026] == pytest.approx(200.0 * 1.08)
+        # semiconductor PRICE = hold -> the hand year is what gets held
+        price = Driver("price", PRICE,
+                       {2022: 100.0, 2023: 100.0, 2024: 100.0, 2025: 130.0}, level="A")
+        out = forecast_segment(_seg("semiconductor", price=price), YEARS)
+        assert out.price.values[2026] == pytest.approx(130.0)
+        # trend = OLS through history + the hand year, written only for 2026
+        out = forecast_segment(_seg("semiconductor", base=base), YEARS)
+        fit = base.fit_trend([2022, 2023, 2024, 2025])
+        assert out.base.values[2025] == 200.0
+        assert out.base.values[2026] == pytest.approx(fit.intercept + fit.slope * 2026)
+
+    def test_hand_fill_inside_the_window_splits_the_forecast(self):
+        """Hand-filled 2026 with 2025 missing: 2025 comes off history, 2026
+        stays, 2027 continues from the hand value."""
+        base = Driver("base", BASE,
+                      {2022: 100.0, 2023: 110.0, 2024: 120.0, 2026: 500.0}, level="A")
+        out = forecast_segment(_seg("financial_interest", base=base),
+                               [2025, 2026, 2027])
+        assert out.base.values[2025] == pytest.approx(120.0 * 1.08)
+        assert out.base.values[2026] == 500.0
+        assert out.base.values[2027] == pytest.approx(500.0 * 1.08)
+
+    def test_hand_fill_without_earlier_history_raises(self):
+        base = Driver("base", BASE, {2026: 500.0}, level="A")
+        with pytest.raises(ValueError, match="no known year before 2025"):
+            forecast_segment(_seg("retail_store", base=base), [2025, 2026])
+
     def test_reads_segment_tag(self):
         out = forecast_segment(_seg(industry="consumer_electronics"), YEARS)
         assert out.industry == "consumer_electronics"
