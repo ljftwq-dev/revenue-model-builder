@@ -471,7 +471,7 @@ INDUSTRY_PROFILES = {
         label_en="Consumer electronics / hardware",
         label_zh="消费电子 / 硬件",
         fit="strong",
-    ... (249 lines in total, see revenue_model\py)
+    ... (249 lines in total, see revenue_model/py)
 ```
 
 #### `resolve_industry`

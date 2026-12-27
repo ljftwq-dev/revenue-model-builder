@@ -208,7 +208,8 @@ def _entry(name: str, obj) -> List[str]:
                 rows = segment.split("\n")
                 value = "\n".join(rows[:6]) if len(rows) > 12 else segment
                 if len(rows) > 12:
-                    value += f"\n    ... ({len(rows)} lines in total, see {os.path.relpath(path, ROOT)})"
+                    where = os.path.relpath(path, ROOT).replace(os.sep, "/")     # one separator on every OS
+                    value += f"\n    ... ({len(rows)} lines in total, see {where})"
         lines.append(_short(f"{name} = {value}"))
     doc = _own_doc(obj)
     if doc:
