@@ -1,7 +1,7 @@
 """Tests for revenue_model.portal (Gate H local portal v1).
 
-fastapi/httpx are behind the [portal] extra — skip the whole module
-where they are absent (CI without extras must stay green).
+fastapi/httpx are behind the [portal] extra (+ the httpx TestClient transport
+that CI installs) — skip the whole module only where they are absent.
 """
 
 import json
