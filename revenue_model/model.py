@@ -1,5 +1,6 @@
 """RevenueModel — multi-segment model anchored to total revenue, with residual alignment."""
 
+import math
 from dataclasses import dataclass
 from typing import Dict, List, Optional
 
@@ -53,6 +54,17 @@ class RevenueModel:
         rounding_tol = float(len(self.segments) + 1)  # ~1M per segment + total
         ties_out = all_reported and abs(resid) <= rounding_tol
         warnings: List[str] = []
+        bad = [n for n, v in seg_rev.items() if not math.isfinite(v)]
+        if not math.isfinite(total):
+            bad.append("total_revenue")
+        if bad:
+            # NaN slips past every comparison below (``nan < 0`` is False), so a
+            # poisoned input used to validate "clean" with zero warnings
+            warnings.append(
+                f"non-finite revenue for {bad}: a driver value or the reported "
+                f"total is NaN/inf — fix the input before reading any number "
+                f"for this year")
+            return YearResult(year, seg_rev, s, total, resid, ratio, warnings)
         if resid < -1e-6 and not ties_out:
             warnings.append(
                 f"residual negative ({resid:.1f}): segments exceed total revenue, "

@@ -4,6 +4,7 @@ import pytest
 
 from revenue_model.driver import Driver, BASE, PENETRATION, SHARE, PRICE
 from revenue_model.segment import Segment
+from revenue_model.model import RevenueModel
 from revenue_model.monte_carlo import (
     simulate_segment, simulate_model, tornado, scenarios,
 )
@@ -51,6 +52,11 @@ def test_mc_uniform_mean_is_midpoint():
     assert r.mean == pytest.approx(100.0, abs=1.0)
 
 
+def _own(seg, ranges):
+    """Ranges keyed for the whole model, cut down to one segment's drivers."""
+    return {k: v for k, v in ranges.items() if k in {d.name for d in seg.drivers()}}
+
+
 def test_model_mc_matches_sum_of_segments():
     model = build_novatech()
     ranges = {
@@ -58,9 +64,24 @@ def test_model_mc_matches_sum_of_segments():
         "NovaTech 海外市占率": (0.02, 0.06),
     }
     rm = simulate_model(model, 2024, ranges, n=20000, seed=3)
-    s1 = simulate_segment(model.segments[0], 2024, ranges, n=20000, seed=3)
-    s2 = simulate_segment(model.segments[1], 2024, ranges, n=20000, seed=3)
+    s1 = simulate_segment(model.segments[0], 2024,
+                          _own(model.segments[0], ranges), n=20000, seed=3)
+    s2 = simulate_segment(model.segments[1], 2024,
+                          _own(model.segments[1], ranges), n=20000, seed=3)
     assert rm.mean == pytest.approx(s1.mean + s2.mean, rel=0.05)
+
+
+def test_mc_unknown_range_name_raises():
+    """A misspelled key used to be ignored: the driver stayed fixed and the
+    'simulation' came back with a tight band that looked like a result."""
+    seg = _seg(10.0, 0.5, 0.2, 100)
+    with pytest.raises(KeyError, match="'bases'"):
+        simulate_segment(seg, 2024, {"bases": (8, 12)}, n=100)
+    with pytest.raises(KeyError, match="'bases'"):
+        tornado(seg, 2024, {"bases": (8, 12)})
+    with pytest.raises(KeyError, match="'bases'"):
+        simulate_model(RevenueModel("m", [seg], {2024: 1.0}), 2024,
+                       {"bases": (8, 12)}, n=100)
 
 
 def test_tornado_base_matches_revenue():

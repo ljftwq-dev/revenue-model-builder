@@ -49,6 +49,15 @@ class Driver:
     def __post_init__(self):
         if self.kind not in _KIND_LABELS:
             raise ValueError(f"unknown driver kind: {self.kind!r}")
+        if self.level not in ("A", "B", "C"):
+            raise ValueError(
+                f"driver {self.name!r}: level must be 'A', 'B' or 'C', "
+                f"got {self.level!r}")
+        bad = {y: v for y, v in self.values.items() if not math.isfinite(v)}
+        if bad:
+            # a NaN/inf driver poisons the whole product silently otherwise
+            raise ValueError(
+                f"driver {self.name!r}: values must be finite numbers, got {bad}")
 
     def get(self, year: int) -> float:
         if year not in self.values:

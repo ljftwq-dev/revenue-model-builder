@@ -132,3 +132,41 @@ def test_validate_no_small_warning_above_threshold():
     r = model.validate(2020)
     assert not any("near zero" in w for w in r.warnings)
     assert not any("small" in w and "cover most revenue" in w for w in r.warnings)
+
+
+# ---- loud failures where inputs used to slip through silently --------------
+
+def test_validate_flags_non_finite_segment_revenue():
+    """NaN defeats every comparison (``nan < 0`` is False), so a poisoned
+    driver used to validate 'clean' with zero warnings. ``.values`` mutation
+    is the documented implied-driver workflow, so validate() must catch it."""
+    seg = _seg(10.0, 0.5, 0.2, 100)
+    seg.base.values[2020] = float("nan")
+    r = RevenueModel("x", [seg], {2020: 100.0}).validate(2020)
+    assert len(r.warnings) == 1
+    assert "non-finite" in r.warnings[0] and "'t'" in r.warnings[0]
+
+
+def test_validate_flags_non_finite_total():
+    seg = _seg(10.0, 0.5, 0.2, 100)
+    r = RevenueModel("x", [seg], {2020: float("inf")}).validate(2020)
+    assert len(r.warnings) == 1
+    assert "non-finite" in r.warnings[0] and "total_revenue" in r.warnings[0]
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), -float("inf")])
+def test_driver_rejects_non_finite_values(bad):
+    with pytest.raises(ValueError, match="finite"):
+        Driver("x", BASE, {2020: bad})
+
+
+def test_driver_rejects_unknown_level():
+    with pytest.raises(ValueError, match="level"):
+        Driver("x", BASE, {2020: 1.0}, level="Z")
+
+
+def test_implied_driver_zero_product_raises():
+    """Used to be a bare ZeroDivisionError with no hint of which driver."""
+    seg = _seg(0.0, 0.5, 0.2, 100)
+    with pytest.raises(ValueError, match="zero.*\\['b'\\]"):
+        implied_driver(seg, 2020, 1.0, PRICE)

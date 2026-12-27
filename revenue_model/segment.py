@@ -77,7 +77,17 @@ def implied_driver(segment: Segment, year: int, target_revenue: float,
         model to tie out is exactly the trap design Principle 1 warns against:
         the distorted value then poisons the forecast. Prefer solving PRICE or
         BASE — the ones you can anchor to external data.
+
+    Raises ``ValueError`` when any of the other three drivers is zero in
+    ``year``: the product is zero, so no finite value ties to the target.
     """
+    zeros = [d.name for d in segment.drivers()
+             if d.kind != solve_kind and d.get(year) == 0]
+    if zeros:
+        raise ValueError(
+            f"cannot solve {solve_kind} for segment {segment.name!r} in {year}: "
+            f"other driver(s) are zero ({zeros}), so the product is zero — "
+            f"fill them before back-solving")
     prod = 1.0
     for d in segment.drivers():
         if d.kind != solve_kind:
