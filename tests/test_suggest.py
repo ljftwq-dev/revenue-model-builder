@@ -70,3 +70,17 @@ class TestSuggestProfile:
         assert s.label()              # renders the profile's label
         scores = [x.score for x in suggest_profile(seg)]
         assert scores == sorted(scores, reverse=True)
+
+    def test_scoring_constants_are_documented(self):
+        """The weights are judgment calls, not fitted: each is named with its
+        value in the module docstring, so changing one is a documented choice."""
+        from revenue_model import suggest
+        doc = suggest.__doc__
+        assert "judgment calls, not fitted" in doc
+        for kind, w in suggest._DRIVER_WEIGHT.items():
+            assert f"{kind} {w}" in doc, kind
+        for fit, m in suggest._FIT_MULT.items():
+            assert f"{fit} {m}" in doc, fit
+        for name in ("_BAND_BONUS", "_BAND_NEAR_BONUS", "_HYPER_GROWTH",
+                     "_HYPER_PRIOR"):
+            assert f"{name} {getattr(suggest, name)}" in doc, name
