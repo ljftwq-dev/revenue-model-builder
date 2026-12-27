@@ -766,7 +766,9 @@ All notable changes to this project are documented here. The format is based on
       structurally valid; the absolute spread is not — silence would mislead.
     - `forecast_years=None` → historical-only memo; passed-but-unfilled → a
       prominent `[Forecast drivers not yet populated]` alarm (never silent skip).
-  - CLI: `python -m revenue_model docx -o memo.docx --lang en [--no-charts]`.
+  - CLI: `python -m revenue_model docx memo.docx --lang en [--no-charts]`
+    (the output path is positional; corrected 2026-12 — an earlier revision of
+    this line showed a `-o` flag that `docx` never accepted).
   - `include_charts=False` renders §5 as tables only (no matplotlib needed);
     `include_charts=True` without matplotlib raises `ImportError` naming the extra.
   - **Full traceability via clickable hyperlinks**: every driver carries an

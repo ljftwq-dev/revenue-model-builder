@@ -253,14 +253,15 @@ Every `Driver` already carries `source` + `level`. Take the habit further: for
 each C-grade estimate, record not just *where it came from*, but *how wrong it
 could be* (a ± range) and *the revenue impact* if it is wrong. This turns
 sensitivity analysis from an afterthought into a structured discipline — and is
-exactly what the planned Monte Carlo module consumes.
+exactly what the Monte Carlo module consumes — the band is passed per call
+(`simulate_segment` / `tornado` take `ranges` as `driver name -> (low, high)`)
+rather than stored on the `Driver`:
 
 ```python
-# target API for the planned sensitivity layer:
-Driver("penetration", PENETRATION, {2024: 0.09}, level="C",
-       source="research institute",
-       range=(0.07, 0.12),        # ± uncertainty, for Monte Carlo
-       impact="direct")            # how it propagates to revenue
+from revenue_model import simulate_segment, tornado
+
+mc = simulate_segment(seg, 2024, {"penetration": (0.07, 0.12)}, n=10000, seed=0)
+items = tornado(seg, 2024, {"penetration": (0.07, 0.12)})   # revenue impact
 ```
 
 ### S-curve adoption (the deeper why behind Principle 3)

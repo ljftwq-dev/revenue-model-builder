@@ -59,8 +59,8 @@ Pipeline output is a *starting point with evidence*, not a verdict. The
 returned segments are ordinary `Segment` objects:
 
 ```python
-comm = next(s for s in result.segments if s.name == "Commercial")
-comm.base = comm.base.fit_trend(sorted(comm.base.values)).extrapolate([2025, 2026])
+core = next(s for s in result.segments if s.name == "Core")
+core.base = core.base.fit_trend(sorted(core.base.values)).extrapolate([2025, 2026])
 ```
 
 Defaults gave you a defensible floor; the override is the analyst's call
