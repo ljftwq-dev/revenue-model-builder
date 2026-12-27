@@ -754,6 +754,19 @@ def check_segment(seg: Segment,
 # Citation-based band checks (v0.18): segment growth vs sourced benchmarks
 # ---------------------------------------------------------------------------
 
+# human-readable horizon of each benchmark metric, quoted in the warning text
+_BAND_LABEL = {
+    "revenue_cagr_5y": "5-yr revenue CAGR band",
+    "revenue_exp_growth_2y": "2-yr expected-growth band",
+}
+
+# default number of history years behind the CAGR compared with the 5-yr band:
+# short on purpose (a late breakout must not be diluted by older years), which
+# is why the warning spells out both horizons; pass ``cagr_window=5`` for a
+# like-for-like read when the history is long enough
+_DEFAULT_CAGR_WINDOW = 3
+
+
 def _revenue_series(seg: Segment) -> Dict[int, float]:
     """Revenue for every year ALL four drivers cover (mixed-anchor years with
     a reported anchor but incomplete drivers are skipped to keep one caliber:
@@ -765,7 +778,9 @@ def _revenue_series(seg: Segment) -> Dict[int, float]:
 
 def _band_lines(value: float, b: Benchmark, scope: str) -> List[str]:
     """One warning line per side of the band, citation inside the text."""
-    cite = (f"{b.note}; {b.vintage}, grade {b.grade}")
+    # the band's horizon travels with the citation: a 3-yr CAGR read against a
+    # 5-yr band is a deliberate recency choice, not a like-for-like test
+    cite = (f"{b.note}; {_BAND_LABEL[b.metric]}, {b.vintage}, grade {b.grade}")
     if value > b.p75:
         return [f"{scope} {value:+.0%}/yr sits ABOVE the industry band "
                 f"{b.p25:.0%}-{b.p75:.0%}/yr (P50 {b.p50:.0%}; {cite}) — "
@@ -796,7 +811,8 @@ def _forecast_growth(seg: Segment, history_end: int) -> Optional[float]:
 
 
 def benchmark_warnings(seg: Segment, *, profile: Optional[IndustryProfile] = None,
-                       history_end: Optional[int] = None) -> List[str]:
+                       history_end: Optional[int] = None,
+                       cagr_window: int = _DEFAULT_CAGR_WINDOW) -> List[str]:
     """Citation-based checks: segment revenue growth vs the profile's sourced
     bands (v0.18 step 3).
 
@@ -812,7 +828,14 @@ def benchmark_warnings(seg: Segment, *, profile: Optional[IndustryProfile] = Non
     Default: treat every known year as history (no forecast comparison) —
     pass the boundary explicitly when you call this after
     ``forecast_segment``.
+
+    ``cagr_window`` is how many history years back the revenue CAGR reaches.
+    The default (3) weighs recent years on purpose, so it is *not* a
+    like-for-like read against the 5-yr band — the warning names both
+    horizons. Pass ``5`` for a like-for-like comparison (needs the history).
     """
+    if cagr_window < 2:
+        raise ValueError(f"cagr_window must be >= 2, got {cagr_window}")
     if profile is None:
         if not seg.industry:
             return []
@@ -827,9 +850,9 @@ def benchmark_warnings(seg: Segment, *, profile: Optional[IndustryProfile] = Non
     b = bands.get("revenue_cagr_5y")
     if b is not None and history_end is not None:
         hist = {y: v for y, v in series.items() if y <= history_end}
-        cagr = _recent_cagr(hist, window=3)
+        cagr = _recent_cagr(hist, window=cagr_window)
         if cagr is not None:
-            out.extend(_band_lines(cagr, b, scope="last-3y revenue CAGR"))
+            out.extend(_band_lines(cagr, b, scope=f"last-{cagr_window}y revenue CAGR"))
     b = bands.get("revenue_exp_growth_2y")
     if b is not None and history_end is not None:
         fc = _forecast_growth(seg, history_end)
@@ -840,13 +863,16 @@ def benchmark_warnings(seg: Segment, *, profile: Optional[IndustryProfile] = Non
 
 
 def segment_warnings(seg: Segment, *, profile: Optional[IndustryProfile] = None,
-                     history_end: Optional[int] = None) -> List[str]:
+                     history_end: Optional[int] = None,
+                     cagr_window: int = _DEFAULT_CAGR_WINDOW) -> List[str]:
     """Convenience: fit verdict + heuristic checks + citation-based band
     checks, one list. Put this next to any industry-default forecast you
-    publish. ``history_end`` is forwarded to ``benchmark_warnings``."""
+    publish. ``history_end`` and ``cagr_window`` are forwarded to
+    ``benchmark_warnings``."""
     if profile is None and seg.industry:
         profile = resolve_industry(seg.industry)
     if profile is None:
         return []
     return (profile_warnings(profile) + check_segment(seg, profile=profile)
-            + benchmark_warnings(seg, profile=profile, history_end=history_end))
+            + benchmark_warnings(seg, profile=profile, history_end=history_end,
+                                 cagr_window=cagr_window))

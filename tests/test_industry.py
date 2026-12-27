@@ -438,6 +438,30 @@ class TestBenchmarkWarnings:
         assert "forecast-window" in out[0]
         assert "ABOVE" in out[0]
 
+    def test_warning_names_both_horizons(self):
+        """The default read is a 3-yr CAGR against a 5-yr band: the line says
+        so instead of letting the two horizons pass for one."""
+        seg = self._saas({2022: 100.0, 2023: 110.0, 2024: 120.0},
+                         {2022: 0.10, 2023: 0.13, 2024: 0.16})
+        line = benchmark_warnings(seg)[0]
+        assert "last-3y revenue CAGR" in line
+        assert "5-yr revenue CAGR band" in line
+
+    def test_cagr_window_five_is_like_for_like(self):
+        """40%/yr through 2021, flat 2021-23: the 3-yr read is 0% (BELOW the
+        SaaS band), the 5-yr read is ~18% (inside its 16-28%). The verdict
+        depends on the horizon, so the horizon is a parameter, not a hidden
+        constant."""
+        years = list(range(2017, 2024))
+        base = {y: 100.0 * 1.4 ** min(y - 2017, 4) for y in years}
+        seg = self._saas(base, {y: 1.0 for y in years})
+        assert any("BELOW" in w for w in benchmark_warnings(seg))
+        assert benchmark_warnings(seg, cagr_window=5) == []
+        assert segment_warnings(seg, cagr_window=5) == profile_warnings(
+            resolve_industry("saas_subscription"))
+        with pytest.raises(ValueError, match="cagr_window"):
+            benchmark_warnings(seg, cagr_window=1)
+
     def test_segment_warnings_includes_benchmark_layer(self):
         seg = self._saas({2022: 100.0, 2023: 110.0, 2024: 120.0},
                          {2022: 0.10, 2023: 0.13, 2024: 0.16})
