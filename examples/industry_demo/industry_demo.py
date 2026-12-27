@@ -36,6 +36,7 @@ from revenue_model import (
     check_segment, benchmark_warnings, segment_warnings,
     suggest_profile,
 )
+from revenue_model.backtest.metrics import smape  # noqa: E402
 
 TRAIN = [2019, 2020, 2021, 2022, 2023]
 HOLDOUT = [2024, 2025]
@@ -78,15 +79,11 @@ def _build(name, drv, actual, industry, price_label, base_name):
     return seg
 
 
-def smape(pred, actual):
-    return 100.0 * sum(abs(p - a) / (abs(p) + abs(a))
-                       for p, a in zip(pred, actual)) / len(pred)
-
-
 def main():
     print("=" * 74)
     print(" v0.16 industry profiles — the fit matrix, executable")
     print("=" * 74)
+    print(" sMAPE = revenue_model.backtest.metrics.smape: |a-f| / mean(|a|,|f|), 0-200% scale.")
 
     print("\n[1] The catalog — mechanism profiles (GICS aliases accepted too):")
     for key, fit, label in list_profiles():
@@ -153,7 +150,7 @@ def main():
     for label, seg, actual in (("Gaming", g_fc, GAMING), ("Data Center", d_fc, DC)):
         preds = [seg.revenue(y) for y in HOLDOUT]
         errs = [(p - actual[y]) / actual[y] for y, p in zip(HOLDOUT, preds)]
-        s = smape(preds, [actual[y] for y in HOLDOUT])
+        s = 100.0 * smape([actual[y] for y in HOLDOUT], preds)
         rows.append((label, s))
         print("    {}".format(label))
         print("      predicted ($B): " + "  ".join(

@@ -7,12 +7,14 @@
 
 The **same driver tree** (`base × penetration × share × price`), the **same
 engine**, the **same extrapolation rule** — applied to NVIDIA's two main
-segments. Trained on FY2019-FY2023, tested on the FY2024-FY2025 AI breakout:
+segments. Trained on FY2019-FY2023, tested on the FY2024-FY2025 AI breakout
+(sMAPE = `revenue_model.backtest.metrics.smape`, `|actual − forecast| ÷
+mean(|actual|, |forecast|)`, 0–200% scale):
 
 | Segment | Hold-out sMAPE | FY2024 err | FY2025 err |
 |---|---|---|---|
-| **Gaming** | **1.0%** | +0% | +4% |
-| **Data Center** | **60.0%** | **−64%** | **−84%** |
+| **Gaming** | **2.0%** | +0% | +4% |
+| **Data Center** | **119.9%** | **−64%** | **−84%** |
 
 Data Center's error is **60× Gaming's**. The formula didn't change. The
 industry did.
@@ -77,8 +79,9 @@ analysis.
 ## Why this matters
 
 This is the U.S.-equity mirror of the Luxun (立讯精密) finding from v0.5.0:
-consumer electronics driver tree at −0.1% sMAPE (trend), automotive at −51%
-(Leoni acquisition event). NVIDIA sharpens the contrast to **1% vs 60%** on the
+consumer electronics driver tree at a −0.1% hold-out error (trend), automotive
+at −51% (Leoni acquisition event; signed errors, `examples/backtest_demo`).
+NVIDIA sharpens the contrast to **2% vs 120%** on the
 *same company, same year, same formula* — the only variable is whether the
 segment's growth is trend-extrapolatable.
 

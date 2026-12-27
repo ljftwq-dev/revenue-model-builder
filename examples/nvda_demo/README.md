@@ -7,17 +7,20 @@ same formula — opposite verdicts.**
 ## Why this matters
 Gaming and Data Center are both NVIDIA, both modeled with the identical
 `base × penetration × share × price` tree and the same extrapolation engine. Yet
-on the FY2024-FY2025 hold-out, Gaming lands within **1.0% sMAPE** while Data
-Center misses by **60%**. The only variable is whether the segment's growth is
+on the FY2024-FY2025 hold-out, Gaming lands within **2.0% sMAPE** while Data
+Center misses by **120%**. The only variable is whether the segment's growth is
 trend-extrapolatable. That single result is the whole thesis of
 [`docs/industry-fit-analysis.md`](../../docs/industry-fit-analysis.md): accuracy
 is a property of the industry, not the model.
 
+*sMAPE is the library metric, `revenue_model.backtest.metrics.smape`:
+`|actual − forecast| ÷ mean(|actual|, |forecast|)`, 0–200% scale.*
+
 ## What the demo shows
 - **Gaming — trend holds.** A mature GPU market; shipments, attach rate, and ASP
-  all continue their history. Hold-out sMAPE **1.0%** (FY2025 +4%).
+  all continue their history. Hold-out sMAPE **2.0%** (FY2025 +4%).
 - **Data Center — trend breaks.** The AI paradigm shift (FY2024+) is not in any
-  pre-2024 trend. Hold-out sMAPE **60%**; FY2025 actual \$115.2B vs forecast
+  pre-2024 trend. Hold-out sMAPE **120%**; FY2025 actual \$115.2B vs forecast
   \$18.4B — a 6× under-prediction.
 - **Scenario close-out.** A wide Monte Carlo over honestly-uncertain Data Center
   drivers produces a distribution whose Bull tail (P90) frames the actual

@@ -66,23 +66,28 @@ it removes every confounder: **the same company, the same fiscal years, the same
 driver tree, the same engine, the same extrapolation rule.** The only thing that
 differs between the two segments is the industry's growth mechanism.
 
-Trained on FY2019-FY2023, hold-out FY2024-FY2025 (the AI breakout):
+Trained on FY2019-FY2023, hold-out FY2024-FY2025 (the AI breakout)
+(`python examples/nvda_demo/backtest_nvda.py`; sMAPE = |actual − forecast| ÷
+mean(|actual|, |forecast|), the library's `revenue_model.backtest.metrics.smape`
+on its 0–200% scale):
 
 | Segment | Industry type | Hold-out sMAPE | FY2025 error |
 |---|---|---|---|
-| **Gaming** | mature, trend | **1.0%** | +4% |
-| **Data Center** | AI regime shift | **60.0%** | **−84%** (actual \$115B vs forecast \$18B) |
+| **Gaming** | mature, trend | **2.0%** | +4% |
+| **Data Center** | AI regime shift | **119.9%** | **−84%** (actual \$115B vs forecast \$18B) |
 
 A 60× error gap on the *same formula*. Gaming is a trend market — GPU shipments,
 attach rates, and ASPs all continue their history, so the tree lands within 4%.
 Data Center is a paradigm shift — the post-ChatGPT acceleration is not in any
 pre-2024 trend, so extrapolation under-predicts by 6×.
 
-This mirrors the earlier Luxun (立讯精密) result from v0.5.0: consumer electronics
-driver tree at **−0.1%** sMAPE vs automotive at **−51%** (Leoni acquisition). One
+This mirrors the earlier Luxun (立讯精密) result from v0.5.0: the consumer
+electronics driver tree at a **−0.1%** hold-out error vs automotive at **−51%**
+(Leoni acquisition; signed errors from experiment 1 of
+`examples/backtest_demo/backtest_luxun.py`, not sMAPE). One
 A-share industrial, one U.S. mega-cap — the pattern holds across markets.
 
-> **Insight:** when the same method gives 1% on one segment and 60% on another
+> **Insight:** when the same method gives 2% on one segment and 120% on another
 > of the *same company*, the variable is unambiguous. It is the segment, not the
 > model. Blaming the model here would be like blaming a thermometer for a fever.
 
@@ -107,6 +112,10 @@ from revenue_model import simulate_segment, scenarios
 mc = simulate_segment(seg, year, driver_ranges, n=5000, seed=0)
 bear, base, bull = scenarios(mc)   # P10, median, P90 — straight from the distribution
 ```
+
+*(`seg` is any `Segment` whose drivers cover `year`; `driver_ranges` maps
+driver names to honest `(low, high)` bands. The runnable version — Data
+Center, FY2024–25 — is `python examples/nvda_demo/backtest_nvda.py`.)*
 
 **2. Leading-indicator monitoring.** Track the *drivers of the drivers* — the
 upstream signals (capex commitments, order books, capacity announcements) that
@@ -152,7 +161,7 @@ This one treats uncertainty as a first-class citizen, in four concrete ways:
 - **A certainty pyramid** — forecast inputs are ranked by how knowable they are,
   and the most certain inputs drive the forecast, not the most convenient ones.
 - **Back-testing that exposes limits** — the library's own hold-out tests
-  *publish* where it fails (1% on Gaming, 60% on Data Center), instead of only
+  *publish* where it fails (2% on Gaming, 120% on Data Center), instead of only
   reporting where it succeeds.
 
 The payoff is not pessimism. It is that a user of the model never gets
@@ -177,8 +186,9 @@ Is the industry's growth a continuation of history?
 
 Three practical rules of thumb:
 
-1. **Back-test before you trust.** If a one-year hold-out gives >25% sMAPE across
-   methods, the industry is telling you it is not trend-extrapolatable. Listen.
+1. **Back-test before you trust.** If a one-year hold-out gives >50% sMAPE across
+   methods (0–200% scale), the industry is telling you it is not
+   trend-extrapolatable. Listen.
 2. **Grade your inputs.** A model is only as honest as its weakest-tagged column.
    If everything is C-grade, the wide scenario band is the deliverable, not the
    point forecast.
@@ -258,8 +268,8 @@ match. Run it each January when Damodaran refreshes.
 
 The market is saturated with projects that advertise accuracy. Almost none use a
 real, recognizable company to honestly demonstrate **the boundary of their own
-method** — where it is sharp (Gaming, 1%) and where it goes dull (Data Center,
-60%), and what to do in the dull region. That honesty is the product. A model
+method** — where it is sharp (Gaming, 2%) and where it goes dull (Data Center,
+120%), and what to do in the dull region. That honesty is the product. A model
 that admits "I don't know, but here is the range and the trigger" beats one that
 prints a confident number and is wrong by 6×.
 
@@ -268,7 +278,7 @@ prints a confident number and is wrong by 6×.
 ## 中文摘要
 
 - **核心论点**：driver tree（自下而上收入分解）的准确性取决于**行业增长机制是否可趋势外推**，而非公式本身。趋势延续型行业（消费电子/半导体）极准，事件驱动型（AI 爆发/收购/周期）结构性失效——而任何趋势拟合都无法弥补后者，因为未来不在训练数据里。
-- **NVDA 实证**：同一公司、同一公式、同一年份——Gaming sMAPE **1.0%**（趋势准），Data Center sMAPE **60%**（AI 爆发崩，真实 \$115B vs 预测 \$18B）。60 倍差距，变量只有行业。
+- **NVDA 实证**：同一公司、同一公式、同一年份——Gaming sMAPE **2.0%**（趋势准），Data Center sMAPE **120%**（AI 爆发崩，真实 \$115B vs 预测 \$18B；sMAPE 取库内定义 |实际−预测| ÷ mean(|实际|,|预测|)，0–200% 刻度）。60 倍差距，变量只有行业。
 - **行业适配性**：契合（趋势型）/ 改造（SaaS·MAU×ARPU、广告·流量×eCPM）/ 不契合（周期品、金融、资源、范式跳变科技）。金融归不契合档有卖方教学共识背书（M&I/BIWS/edbodmer 的 FIG 体系：资产负债表优先、息差锚政策利率曲线）——v0.16.1 验证实验中 JPM 树的引擎警告与 MC 覆盖独立复现了该共识。
 - **事件驱动怎么办**：点预测注定错，改用 5 招——情景分析（Bear/Base/Bull + 触发条件）、领先指标监测、S 曲线/Bass 扩散、因果推理、贝叶斯更新。
 - **为什么 rmb 选择诚实**：ABC 数据分级 + 结构性 residual + certainty pyramid + 回测主动暴露局限——把不确定性当一等公民，让用户永远不被模型"突袭"。

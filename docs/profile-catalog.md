@@ -17,7 +17,7 @@
 
 ## consumer_electronics
 
-**Consumer electronics / hardware** · 消费电子 / 硬件 · **fit: strong** — trend-driven: shipments, attach rates and ASPs continue their history (Luxun consumer-electronics hold-out −0.1% sMAPE)
+**Consumer electronics / hardware** · 消费电子 / 硬件 · **fit: strong** — trend-driven: shipments, attach rates and ASPs continue their history (Luxun consumer-electronics hold-out error −0.1%)
 
 | driver | default method | params |
 |---|---|---|
@@ -37,7 +37,7 @@
 
 ## semiconductor
 
-**Semiconductors (mature cycles)** · 半导体（成熟周期） · **fit: strong** — mature-semi factors trend until they don't (NVDA Gaming 1.0% sMAPE); ASPs hold rather than erode (pricing power per node), attach rates are structural product-cycle choices (held)
+**Semiconductors (mature cycles)** · 半导体（成熟周期） · **fit: strong** — mature-semi factors trend until they don't (NVDA Gaming 2.0% sMAPE); ASPs hold rather than erode (pricing power per node), attach rates are structural product-cycle choices (held)
 
 | driver | default method | params |
 |---|---|---|
@@ -201,7 +201,7 @@
 
 ## regime_shift_tech
 
-**Regime-shift tech (AI inflection)** · 范式跳变科技（AI 拐点） · **fit: weak** — NVDA Data Center: same formula as Gaming, 60% hold-out sMAPE (actual $115B vs trend $18B) — the breakout is not in the training data, and no trend fit can recover it
+**Regime-shift tech (AI inflection)** · 范式跳变科技（AI 拐点） · **fit: weak** — NVDA Data Center: same formula as Gaming, 120% hold-out sMAPE (actual $115B vs trend $18B) — the breakout is not in the training data, and no trend fit can recover it
 
 | driver | default method | params |
 |---|---|---|

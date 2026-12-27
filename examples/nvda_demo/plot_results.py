@@ -28,6 +28,7 @@ from revenue_model import (
     Driver, Segment, BASE, PENETRATION, SHARE, PRICE, implied_driver,
     simulate_segment, scenarios,
 )
+from revenue_model.backtest.metrics import smape  # noqa: E402
 
 DATA = os.path.join(HERE, "data")
 TRAIN = [2019, 2020, 2021, 2022, 2023]
@@ -123,8 +124,12 @@ def main():
         ax.legend(loc="upper left", fontsize=9)
         ax.text(0.5, -0.18, subtitle, transform=ax.transAxes, ha="center", fontsize=9, style="italic", color="#555")
 
+    # caption number comes from the same metric the backtest prints
+    g_smape = 100.0 * smape([gaming_actual[y] for y in HOLDOUT],
+                            [g_pred[y] for y in HOLDOUT])
     _panel(ax_g, gaming_actual, g_pred, "Gaming — trend market",
-           "Extrapolation tracks: hold-out lands within ~4% (sMAPE 1.0%)")
+           "Extrapolation tracks: hold-out lands within ~4% "
+           "(sMAPE {:.1f}%)".format(g_smape))
 
     # DC panel adds the scenario band.
     yr_all = sorted(dc_actual)
@@ -142,7 +147,7 @@ def main():
     ax_d.grid(alpha=0.25)
     ax_d.legend(loc="upper left", fontsize=9)
     ax_d.text(0.5, -0.18,
-              "Extrapolation misses by 60-84%; but the scenario band frames the breakout",
+              "Extrapolation misses by 64-84%; but the scenario band frames the breakout",
               transform=ax_d.transAxes, ha="center", fontsize=9, style="italic", color="#555")
 
     fig.suptitle("NVIDIA: same driver tree, two outcomes — accuracy is a property of the industry",

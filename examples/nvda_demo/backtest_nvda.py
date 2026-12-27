@@ -34,6 +34,7 @@ from revenue_model import (
     Driver, Segment, BASE, PENETRATION, SHARE, PRICE, implied_driver,
     simulate_segment, scenarios,
 )
+from revenue_model.backtest.metrics import smape  # noqa: E402
 
 # Training / hold-out split. The split sits at FY2024 = the AI breakout year
 # (Data Center $15.0B -> $47.5B -> $115.2B). Training sees only the pre-breakout
@@ -97,10 +98,6 @@ def _build_segment(name, drv, actual, price_label, base_src):
     return seg
 
 
-def smape(pred, actual):
-    return 100.0 * sum(abs(p - a) / (abs(p) + abs(a)) for p, a in zip(pred, actual)) / len(pred)
-
-
 def holdout(seg, actual, label):
     """Extrapolate trained drivers to hold-out years, report accuracy."""
     seg.base = seg.base.fit_trend(TRAIN).extrapolate(HOLDOUT)
@@ -116,7 +113,8 @@ def holdout(seg, actual, label):
     print("    actual    ($B): " + "  ".join("FY{}={:.1f}".format(y, actual[y] / 1e3) for y in HOLDOUT))
     errs = [(p - actual[y]) / actual[y] for y, p in zip(HOLDOUT, preds)]
     print("    error:         " + "  ".join("FY{}={:+.0%}".format(y, e) for y, e in zip(HOLDOUT, errs)))
-    s = smape(preds, [actual[y] for y in HOLDOUT])
+    # the library metric (revenue_model.backtest.metrics.smape), 0-200% scale
+    s = 100.0 * smape([actual[y] for y in HOLDOUT], preds)
     print("    sMAPE: {:.1f}%".format(s))
     return s
 
@@ -158,6 +156,7 @@ def main():
     print("=" * 74)
     print(" Rule: base/share/price = OLS trend on training; penetration = hold.")
     print(" Same driver tree, same engine — only the data differs.")
+    print(" sMAPE = revenue_model.backtest.metrics.smape: |a-f| / mean(|a|,|f|), 0-200% scale.")
 
     g = _build_segment("Gaming", GAMING_DRV, GAMING, "GeForce ASP", "IDC")
     d = _build_segment("Data Center", DC_DRV, DC, "GPU ASP", "estimate")
