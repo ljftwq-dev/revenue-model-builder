@@ -34,6 +34,19 @@ pytest -q                          # the stdlib core needs no extras
 python -m revenue_model build      # smoke-test the CLI
 ```
 
+## Generated files and docs that must stay true
+
+- `docs/profile-catalog.md` and `docs/api.md` are generated — never edit them
+  by hand. Run `python examples/profile_catalog/render_catalog.py` and
+  `python examples/api_reference/render_api.py`; tests fail when either page
+  is stale.
+- Every `python` code block in the READMEs and `docs/*.md` is executed by
+  `tests/test_doc_snippets.py`; a `text` block right after one is compared
+  with what the code prints. Keep the snippets offline.
+- The README's headline sMAPE numbers come from
+  `examples/nvda_demo/backtest_nvda.py` and `examples/industry_demo/industry_demo.py`;
+  `tests/test_examples.py` runs both and checks the figures against the text.
+
 ## Before you open a PR
 
 1. **Tests pass:** `pytest -q` (all green)
