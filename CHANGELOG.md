@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-29
+
+**Behaviour changes:** silent failures now raise. A misspelled range key raises `KeyError`
+(instead of `stdev = 0`), NaN / inf and an invalid `level` raise `ValueError`. The `[portal]`
+extra now installs `python-multipart` (without it `create_app()` raised on a clean install).
+Note for PyPI users: 0.22.3 was tagged in git but never uploaded, so this release carries
+the 0.22.3 entries below as well.
+
 **Some entries change reported numbers** — anything copied from an earlier
 version needs re-reading: the sMAPE restatement (every headline built on the
 example scripts doubles), `tornado()`'s `base_revenue` for anchored years,
